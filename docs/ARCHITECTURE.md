@@ -33,7 +33,7 @@ Alternative : Astro ou HTML statique seraient plus légers ; Next.js est propos�
 
 ### Interface et contenus
 
-UX-002 introduit un workspace unique à onglets. Chaque panneau possède sa barre d’onglets, un module actif et des commandes pour ajouter, fermer, agrandir et organiser. Le catalogue éditorial reste séparé de la disposition. Depuis UX-004, les fiches éditoriales se consultent dans le panneau du module. Les listes et les fiches partagent un état de consultation dans le shell.
+UX-002 introduit un workspace unique à onglets. Chaque panneau possède sa barre d’onglets, un module actif et des commandes pour ajouter, fermer, agrandir et organiser. Le catalogue éditorial reste séparé de la disposition. Depuis UX-004B, chaque module présente ses contenus et ses illustrations directement dans son panneau. Le shell ne gère que le workspace.
 
 ```text
 WorkspaceShell
@@ -41,7 +41,7 @@ WorkspaceShell
 ├── Navigation latérale par module
 └── WorkspacePanel × 1, 2 ou 4
     ├── Onglets, actions et contenu actif
-    └── Vue d’ensemble et fiche éditoriale intégrées
+    └── Contenu éditorial autonome
 ```
 
 Quatre groupes canoniques sont conservés par Zustand. Les dispositions Solo, Deux colonnes, Deux lignes et Quatre zones projettent ces groupes. Le mobile projette tous les onglets dans un panneau et conserve la disposition choisie sur ordinateur. Le glisser-déposer et les actions d’organisation modifient l’affectation des onglets. L’agrandissement d’un panneau est temporaire.
@@ -52,13 +52,17 @@ Contact : modale accessible, nom/prénom, entreprise facultative, e-mail, nature
 
 Police locale et assets optimisés pour éviter les dépendances réseau au runtime ; vérifier licences et disponibilités lors du bootstrap. Aucun token GitHub côté client. L'activité GitHub repose sur un snapshot statique de données publiques actualisé au build ; TanStack Query n'est pas obligatoire en V1.
 
-### Consultation intégrée UX-004
+### Modules autonomes UX-004B
 
-Le contexte de consultation conserve la sélection, les filtres du catalogue et la position des listes durant la session. Il reste monté lors des changements de preset et de la fermeture ou réouverture des onglets. L’état Zustand et son instantané v2 continuent de gérer les onglets, les presets et les préférences. Les fiches liées utilisent l’activation existante du module de destination. La liste et la fiche sont visibles ensemble à partir de 820 px de largeur de panneau pour les modules à collection. Dans un panneau étroit, la fiche remplace la liste et le retour replace le focus sur la carte d’origine si elle est disponible.
+Les composants lisent le même catalogue typé. Les relations donnent des références textuelles et des badges. Seuls les contrôles du workspace ouvrent, déplacent et activent les onglets. Les interactions de contenu restent locales au module monté. Stack gère sa recherche, sa catégorie et le statut d’usage. Architecture gère son nœud sélectionné dans React Flow et son équivalent textuel. Le store Zustand et son instantané v2 continuent de porter l’organisation du workspace et les préférences.
+
+Les panneaux sont des conteneurs CSS interrogeables en largeur et en hauteur. Ils proposent une synthèse en espace réduit, une composition enrichie sur un panneau large et un flux vertical sur mobile. Les missions, formations et développements de Botty restent accessibles par défilement interne. Les textes et les images n’ouvrent pas de fiche secondaire.
+
+Le dossier `public/assets/editorial/ux-004b/` est servi localement sous le préfixe de l’export. Les planches originales, le manifeste et la [revue graphique](design/ux-004b/REVUE.md) restent dans la documentation.
 
 ### Contenus et architectures interactives — atelier éditorial
 
-Voir [CONTENT.md](CONTENT.md). Le contenu statique typé et versionné est partagé par les widgets et fiches (références stables, bilinguisme préparé, validation humaine des faits et assets). React Flow est utilisé dans la fiche d’architecture de Botty (#35). Le diagramme propose un équivalent textuel accessible dans le panneau Architecture. Le schéma de travail de Botty reste soumis à validation du propriétaire. CV : trois variantes FR/EN, PDFs approuvés et manifestes de fichiers ; génération automatique au build non arbitrée.
+Voir [CONTENT.md](CONTENT.md). Le contenu statique typé et versionné est partagé par les modules (références stables, bilinguisme préparé, validation humaine des faits et assets). React Flow est utilisé directement dans le module Architecture de Botty (#35). Le diagramme propose un équivalent textuel accessible dans le panneau Architecture. Le schéma de travail de Botty reste soumis à validation du propriétaire. CV : trois variantes FR/EN, PDFs approuvés et manifestes de fichiers ; génération automatique au build non arbitrée.
 
 Activité GitHub : collecte quotidienne des seules données publiques lors d'un build statique déclenché par GitHub Actions. Pas de jeton client, pas d'accès à des données privées ni de push automatique sur main ; fixtures de CI, snapshot daté de repli ou état indisponible. Le workflow planifié de reconstruction/publication ne peut être activé qu'après validation de #14 et autorisation explicite. Cette extension reste du build/déploiement et ne déclenche pas d'agent. Le Changelog demeure versionné.
 
@@ -77,7 +81,7 @@ Le dépôt actuel est PopBatman/PopBatmanPortfolio, privé. L'URL Pages par déf
 - Build statique reproductible ; toutes les routes et ressources accessibles, y compris sous le préfixe de publication.
 - Responsive à 375, 768 et 1440 px ; navigation clavier, focus visible, contrastes et textes alternatifs ; objectif WCAG 2.2 AA sur les vues et interactions clés.
 - Titres et descriptions uniques, métadonnées sociales, sitemap et URL canoniques cohérents avec l'URL finale ; pas de données confidentielles ni de statistiques inventées.
-- Objectif Lighthouse mobile >= 90 en performance, accessibilité et SEO sur le dashboard et les vues de détail pertinentes (environnement de test documenté, résultats réels à relever ; score non équivalent à conformité WCAG).
+- Objectif Lighthouse mobile >= 90 en performance, accessibilité et SEO sur le dashboard et les modules pertinents (environnement de test documenté, résultats réels à relever ; score non équivalent à conformité WCAG).
 - Contrôles CI : format/lint, typecheck, tests pertinents, build et smoke tests du rendu exporté. Validation visuelle humaine avant publication.
 
 ## 2. Chaîne agentique

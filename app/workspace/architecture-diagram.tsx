@@ -38,13 +38,10 @@ export function InteractiveArchitecture({
 
   return (
     <section
-      className="professional-section"
+      className="architecture-editorial"
       aria-label="Architecture interactive"
     >
-      <div
-        className="architecture-flow nodrag nowheel"
-        onPointerDown={(event) => event.stopPropagation()}
-      >
+      <div className="architecture-flow">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -66,16 +63,16 @@ export function InteractiveArchitecture({
         </ReactFlow>
       </div>
       <section
-        className="professional-section"
+        className="architecture-text"
         aria-label="Description textuelle du schéma"
       >
         <h3>Composants du schéma</h3>
-        <ul className="stack">
+        <ul className="architecture-node-list">
           {diagram.nodes.map(({ id, label }) => (
             <li key={id}>
               <button
                 type="button"
-                className="detail-link"
+                className="architecture-node-button"
                 aria-pressed={selectedId === id}
                 onClick={() => setSelectedId(id)}
               >
@@ -85,7 +82,7 @@ export function InteractiveArchitecture({
           ))}
         </ul>
         {selected && (
-          <div className="professional-section" aria-live="polite">
+          <div className="architecture-node-summary" aria-live="polite">
             <h4>{selected.label}</h4>
             <p>{selected.role}</p>
             <ul>
@@ -99,8 +96,8 @@ export function InteractiveArchitecture({
             </ul>
           </div>
         )}
-        <h3 className="professional-section">Flux de données</h3>
-        <ul>
+        <h3>Flux de données</h3>
+        <ul className="editorial-bullets">
           {diagram.connections.map(
             ({ from, to, bidirectional, description }) => (
               <li key={`${from}-${to}`}>

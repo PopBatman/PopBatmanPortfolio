@@ -19,7 +19,7 @@ Portrait réel validé uniquement ; initiales en son absence. Pas de métrique d
 
 ## 3. Expériences
 
-Timeline synthétique (entreprise, poste, période, technologies), fiche détaillée accessible : contexte, responsabilités, réalisations personnelles, architecture, technologies, industrialisation, IA et acquis. Données à établir à partir du CV et d'une validation explicite. Pour le parcours professionnel, notamment les missions liées à la Gendarmerie, limiter le contenu à des informations réellement publiables, anonymiser les projets, ne pas exposer systèmes internes, données, volumes, identifiants, documents ou détails sensibles. Ne pas assimiler une expérimentation à un déploiement.
+Frise illustrée (entreprise, poste, période, technologies) complétée par les missions et les contributions dans le module Expériences. Données à établir à partir du CV et d'une validation explicite. Pour le parcours professionnel, notamment les missions liées à la Gendarmerie, limiter le contenu à des informations réellement publiables, anonymiser les projets, ne pas exposer systèmes internes, données, volumes, identifiants, documents ou détails sensibles. Ne pas assimiler une expérimentation à un déploiement.
 
 ## 4. Stack technique
 
@@ -46,7 +46,7 @@ FullStack, architecture logicielle, IA agentique, industrialisation, data engine
 
 ## 6. Architecture
 
-React Flow approuvé pour des diagrammes interactifs, dans les fiches du portfolio ; ne remplace pas React RND. Nœuds cliquables (rôle, connexions), contexte, contraintes, alternatives, décisions, justifications, limites. Données statiques et typées, équivalent textuel accessible, intégration sans conflit de gestes avec le workspace. Vérifier la compatibilité avec export statique.
+React Flow affiche directement le schéma interactif dans le module Architecture. Nœuds cliquables (rôle, connexions), contexte, contraintes, alternatives, décisions, justifications, limites. Données statiques et typées, équivalent textuel accessible, intégration sans conflit de gestes avec le workspace. Vérifier la compatibilité avec export statique.
 
 Le schéma de travail de Botty représente les flux de données entre collecte, traitement Python, PostgreSQL, API Flask et application React Native / Expo. Les composants et connexions conceptuelles restent soumis à validation du propriétaire. Docker est envisagé dans ce schéma et la mise en place de la CI/CD est confirmée. Les représentations de la maquette initiale illustrent le système de design.
 
@@ -87,7 +87,7 @@ LinkedIn, GitHub, Malt, e-mail et Formspree. Liens exacts et adresse publiable �
 
 ## Modèle commun et règles éditoriales
 
-Données statiques versionnées avec identifiants stables et références entre expériences, technologies, expertises, projets, architectures, formations, passions, documents et liens. Modèle exact proposé par DEV-006A, compatible FR/EN et react-i18next ultérieur. Les fiches et composants sont partagés ; géométrie et préférences demeurent dans le moteur du workspace. Aucune route multipage concurrente. Modalité de consultation accessible (focus, Escape, retour du focus, clavier, scroll interne), sans conflit avec React RND. Les données non confirmées restent exclues des contenus publiés ; aucune information confidentielle dans le dépôt ou l'export. Le propriétaire valide les faits et les assets, y compris les traductions.
+Données statiques versionnées avec identifiants stables et références entre expériences, technologies, expertises, projets, architectures, formations, passions, documents et liens. Modèle exact proposé par DEV-006A, compatible FR/EN et react-i18next ultérieur. Les modules partagent ces données et affichent les relations sous forme de texte. Le moteur du workspace conserve l’organisation des panneaux et les préférences. Les contenus se consultent au clavier et par défilement interne. Les données non confirmées restent exclues des contenus publiés ; aucune information confidentielle dans le dépôt ou l'export. Le propriétaire valide les faits et les assets, y compris les traductions.
 
 ## Backlog
 

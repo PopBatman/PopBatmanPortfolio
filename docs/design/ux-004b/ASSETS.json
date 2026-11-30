@@ -1,0 +1,83 @@
+[
+  {
+    "file": "public/assets/editorial/ux-004b/parcours-montagne.webp",
+    "source": "02-experiences-formations.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 429,
+    "height": 328,
+    "note": "Illustration de parcours, personne anonyme de dos ; pas une photo de PW.",
+    "sha256": "792fc7033202380b0919409809c3a0cd2746444c18e33fdff5309c8433170e99"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/gendarmerie-illustration.webp",
+    "source": "02-experiences-formations.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 308,
+    "height": 120,
+    "note": "Illustration fictive, pas un local ni un outil réel de la Gendarmerie.",
+    "sha256": "ae0021b26f46cdda251da269616ec3ded9ff711262d4b9f1854be66d14aef320"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/air-espace-illustration.webp",
+    "source": "02-experiences-formations.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 347,
+    "height": 119,
+    "note": "Illustration aéronautique générée, ne documente pas les missions du propriétaire.",
+    "sha256": "35266ef56f538f9048dc559ac01021d7cdffa6f8a32695044f2a4feba5cf042f"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/developpement-saas.webp",
+    "source": "02-experiences-formations.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 324,
+    "height": 117,
+    "note": "Illustration générique de développement SaaS ; écran fictif.",
+    "sha256": "6850d1b097c37081a14322ed9af93c09c094dc7b0297f168109c10958e77cf3e"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/developpement-web.webp",
+    "source": "02-experiences-formations.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 302,
+    "height": 117,
+    "note": "Illustration générique de code ; aucun code métier authentique.",
+    "sha256": "e5c019da8b9c7644c8dbf1814734703367c13af498a08f5b9fccbc476fa74deb"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/formation-etudes.webp",
+    "source": "02-experiences-formations.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 332,
+    "height": 93,
+    "note": "Illustration académique.",
+    "sha256": "9cf25b66bfcb7d1c0ba943bbe528bf6b2ed7bd1c55259331d6a890be8f8ae543"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/stack-clavier.webp",
+    "source": "03-stack-botty.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 227,
+    "height": 162,
+    "note": "Illustration clavier / développement.",
+    "sha256": "e3e3db4081560750ccf5ccd184ff9105075d6cf317683b5aba6a2d8e6dc2ca77"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/montagne-sidebar.webp",
+    "source": "01-quatre-zones.png",
+    "type": "illustration générée, extraite de la maquette",
+    "width": 209,
+    "height": 246,
+    "note": "Paysage décoratif, sans implication biographique.",
+    "sha256": "c403ff82ed711fd700f94c37bb1c823368d91240b014c8ab7b8793360e9c451f"
+  },
+  {
+    "file": "public/assets/editorial/ux-004b/botty-hero-concept.webp",
+    "source": "Illustration générée dans cette conversation pour UX-004B",
+    "type": "illustration conceptuelle",
+    "width": 1536,
+    "height": 1024,
+    "note": "Afficher la légende Illustration conceptuelle ; aucun résultat financier ni capture authentique.",
+    "sha256": "4940112e511bae8ef866ab51bf040949e34d965f009f50d5df943cae80e58370"
+  }
+]

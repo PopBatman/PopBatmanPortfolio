@@ -1,20 +1,20 @@
 # Design system — Workspace à onglets
 
-La maquette UX-003B (#51) est la référence graphique de la composition à onglets introduite dans UX-002 (#47). La palette industrielle et les polices locales restent communes aux modules. Les textes, intitulés, logos et portraits de la planche servent de repères visuels. Les contenus affichés proviennent du catalogue validé.
+Les trois maquettes UX-004B (#55) définissent les compositions éditoriales des modules à onglets. Le système d’onglets conserve les bases de UX-002 (#47) et UX-003B (#51). La palette industrielle et les polices locales restent communes aux modules. Les textes, intitulés, logos et portraits de la planche servent de repères visuels. Les contenus affichés proviennent du catalogue validé.
 
 ## Surfaces et typographie
 
 | Token | Sombre | Clair |
 |---|---|---|
-| Fond workspace | #0D0E0F | #EDEEF0 |
-| Surface panneau | #101112 | #FCFCFD |
-| Surface secondaire | #191B1D | #F1F2F4 |
-| Bordure | #3B3D40 | #D5D6DA |
+| Fond workspace | #101112 | #EDEEF0 |
+| Surface panneau | #151617 | #FCFCFD |
+| Surface secondaire | #202123 | #F1F2F4 |
+| Bordure | #333436 | #D5D6DA |
 | Texte principal | #F5F5F5 | #191A1C |
 | Texte secondaire | #B7B8BA | #555860 |
 | Accent | #FFD600 | #FFD600 |
 
-Les surfaces sont pleines et les bordures fines. Les titres utilisent Space Grotesk, les commandes et textes utilisent Inter. IBM Plex Mono sert au libellé de version. Le jaune signale la disposition choisie, le trait sous l’onglet actif et les actions principales. Le fond des onglets sélectionnés reste neutre. Les raccourcis actifs ajoutent un contour et les onglets ajoutent un soulignement. Les modules s’adaptent à la largeur de leur panneau. La présentation associe les initiales décalées et les angles jaunes au titre validé. La stack présente quatre colonnes sur panneau large et deux sur panneau étroit, avec des logos de 44 px. La frise donne accès aux cinq expériences. Botty associe une illustration conceptuelle à une synthèse et au lien vers le diagramme accessible. La provenance des ressources et les visuels en attente figurent dans [l’inventaire des visuels](design/ASSETS.md).
+Les titres utilisent Space Grotesk, les commandes et les textes utilisent Inter. IBM Plex Mono sert au libellé de version. L’accent jaune signale la disposition choisie, le trait sous l’onglet actif, les repères éditoriaux et le focus. Les illustrations ont un cadre indépendant, un recadrage selon la place disponible et une légende lorsqu’elles peuvent être prises pour une photographie. Les marques sont issues de l’[inventaire des visuels](design/ASSETS.md).
 
 ## Composition et interactions
 
@@ -29,6 +29,9 @@ Les surfaces sont pleines et les bordures fines. Les titres utilisent Space Grot
 - Chaque panneau permet d’ajouter, fermer et organiser ses onglets, puis d’agrandir sa surface et de rétablir la composition. Le menu d’organisation offre une alternative au glisser-déposer.
 - Les flèches, Début et Fin déplacent le focus dans la barre d’onglets. Suppr ferme l’onglet. Un module ouvert apparaît une seule fois.
 - Sous 901 px, un panneau regroupe les onglets et la navigation latérale s’ouvre sur demande. La barre d’onglets peut défiler horizontalement et le contenu du panneau verticalement.
-- Les fiches s’affichent dans le panneau. À partir de 820 px de largeur de panneau, un module à collection présente liste et fiche côte à côte. Le bouton Retour à la liste restitue les filtres, la position et le focus. Les cartes sont des boutons natifs. Le diagramme de Botty garde son alternative textuelle.
+- Les contenus se lisent dans le flux du panneau. La synthèse s’adapte à la hauteur et à la largeur mesurées par les container queries. Les séries de cartes et les missions restent accessibles par défilement. Les cartes éditoriales sont statiques.
+- La stack propose une galerie et des filtres locaux. Un panneau de largeur suffisante présente les logos sur six colonnes en vue courte. En vue haute, le bandeau illustré et les contextes approuvés complètent la galerie.
+- Le monogramme PW identifie le profil. L’illustration de montagne est une scène de parcours anonyme. La frise garde ses cinq expériences en vis-à-vis des illustrations. Les formations et Botty disposent de leurs propres compositions.
+- Le module Architecture expose le diagramme React Flow et son alternative textuelle. Les interactions se limitent à ce panneau.
 
-Les cinq originaux et leurs captures de contrôle sont réunis dans la [revue UX-004](design/ux-004/README.md). Voir aussi la [revue UX-003B](design/UX-003B.md) et les captures `ux-003b-*` dans `docs/screenshots/`.
+Les trois originaux et leur comparaison avec le rendu sont réunis dans la [revue UX-004B](design/ux-004b/REVUE.md). Les itérations précédentes sont documentées dans les [archives UX-004](design/ux-004/README.md) et la [revue UX-003B](design/UX-003B.md).
