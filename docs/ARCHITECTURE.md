@@ -33,68 +33,34 @@ Alternative : Astro ou HTML statique seraient plus légers ; Next.js est propos�
 
 ### Interface et contenus
 
-La maquette validée remplace la navigation multi-pages initialement proposée par un dashboard unique. La sidebar est une bibliothèque et une barre d'actions, pas un menu de navigation. Le détail des interactions et du design est dans [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
-
-- Route principale : workspace et composition initiale, contenus consultables sans personnalisation.
-- Widgets : catalogue de composants React, contenu statique versionné. Partie interactive côté client ; données de profil disponibles au rendu initial pour SEO et lisibilité.
-- Modales : profil, contact, détail des projets/expériences, préférences ; aucun serveur applicatif.
-- État local : disposition, dimensions, ordre de superposition, thème et langue ; persistance locale dans le navigateur. Pas de compte ni de synchronisation distante.
-- Responsive : workspace libre desktop/tablette compatible, pile verticale mobile ; pas de scroll horizontal ni canvas infini.
-- Les routes statiques supplémentaires de partage/SEO ne sont pas un choix validé ; décider seulement si nécessaire sans introduire une navigation concurrente.
-- Moteur React RND, état Zustand et contact Formspree validés en atelier ; activation progressive dans les tâches dédiées. Aucun backend personnel.
-
-### Architecture du workspace — décisions de l'atelier
-
-| Responsabilité | Choix validé |
-|---|---|
-| Déplacement et redimensionnement | React RND ; validation par prototype ciblé |
-| État client | Zustand, sélecteurs ciblés |
-| Persistance | Zustand persist / localStorage |
-| Internationalisation | react-i18next, dictionnaires locaux FR/EN |
-| Formulaire | TanStack Form et Zod |
-| Livraison du message | Formspree, endpoint public à configurer par le propriétaire |
-| Données distantes | TanStack Query uniquement si une source distante justifiée est introduite |
-
-Ne pas installer les dépendances avant leur tâche. React RND gère le drag/resize des widgets présents dans le canvas ; l'ajout depuis la bibliothèque, les guides et l'aimantation nécessitent une couche d'intégration spécifique. Ne pas substituer une grille de placement, ni bloquer les superpositions. CSS z-index pour la profondeur, CSS container queries si utiles pour le contenu adaptable. Les détails d'implémentation restent à valider par un prototype, pas de changement de bibliothèque sans accord.
+UX-002 introduit un workspace unique à onglets. Chaque panneau possède sa barre d’onglets, un module actif et des commandes pour ajouter, fermer, agrandir et organiser. Le catalogue éditorial reste séparé de la disposition. Les fiches de détail utilisent un dialogue natif avec gestion du focus.
 
 ```text
 WorkspaceShell
-├── Sidebar / WidgetLibrary
-├── Toolbar
-├── Canvas
-│   ├── AlignmentGuides
-│   └── WidgetFrame (React RND) → WidgetContent (registre par type)
-├── MobileStack
-└── ModalHost
-    ↕
-Zustand : workspace / preferences / history / interface
-    ↳ persist : données durables uniquement
+├── Barre de dispositions et thème
+├── Navigation latérale par module
+└── WorkspacePanel × 1, 2 ou 4
+    ├── Onglets, actions et contenu actif
+    └── Fiches éditoriales → WorkspaceDialog
 ```
 
-Le registre de widgets sépare le contenu du moteur de disposition : type, identifiant stable, catégorie, tailles minimales et composant. Aucun pourcentage de maîtrise ni donnée personnelle fictive publiée. Sur desktop, coordonnées en pixels relatives au canvas, dimensions et ordre de profondeur ; sur mobile, ordre indépendant et dimensions automatiques. Les instances actives sont communes aux formats. Pas de duplication en V1. La liste mobile n'écrase jamais le layout desktop, même lors d'un redimensionnement ou d'une réduction de la sidebar. Mesurer la largeur réelle du canvas et borner le rendu, sans perte de la disposition sauvegardée ; si une largeur est incompatible avec les tailles minimales, utiliser le mode vertical. Tester les variations de largeur avant de figer les seuils.
-
-État persistant : widgets actifs, layout desktop, ordre mobile, thème, langue et état de la sidebar. État éphémère : sélection, modales, notifications et undo/redo. Un déplacement ou resize complet = une transaction et une entrée d'historique ; aucun enregistrement à chaque mouvement. Ajouter, supprimer, réordonner et changer de plan doivent être annulables. Stockage versionné, validation des données restaurées, repli sûr vers valeurs initiales si données incompatibles ou stockage indisponible. Hydratation compatible export statique : rendu initial déterministe et restauration côté navigateur après montage, sans écrasement prématuré du stockage. Limite d'historique proposée : 50 transactions, à vérifier. Le reset de disposition ne doit pas modifier la langue ou le thème sans action explicite ; confirmation avant reset.
+Quatre groupes canoniques sont conservés par Zustand. Les dispositions Solo, Deux colonnes, Deux lignes et Quatre zones projettent ces groupes. Le mobile projette tous les onglets dans un panneau et conserve la disposition choisie sur ordinateur. Le glisser-déposer et les actions d’organisation modifient l’affectation des onglets. L’agrandissement d’un panneau est temporaire.
 
 Internationalisation : dictionnaires locaux par domaine, français comme fallback ; préférence explicite sauvegardée prioritaire sur langue du navigateur. Changement instantané sans navigation, ni perte de layout. Rendu statique initial FR, document lang mis à jour côté client. Une seule URL en V1 : référencement indépendant EN limité. Prévoir des textes réels relus, pas de traduction automatique à l'exécution.
 
 Contact : modale accessible, nom/prénom, entreprise facultative, e-mail, nature de la prise de contact, objet, message. Validation TanStack Form/Zod ; état d'envoi, erreur et succès distincts. Formspree reçoit uniquement les champs du formulaire après action volontaire ; indiquer le destinataire/traitement, lien de confidentialité, antispam compatible. Aucun secret privé dans le navigateur, aucun compte ni endpoint créé par l'agent. L'endpoint Formspree est un identifiant public de formulaire fourni par le propriétaire (configuration de build ou fichier de configuration public), pas une clé secrète. Sans endpoint valide, désactiver l'envoi et proposer des liens de contact vérifiés ; jamais de faux succès. Tests automatisés avec requête simulée, aucune soumission réelle sans autorisation. Vérifier la rétention, les conditions, le quota et la conformité de Formspree avant la mise en ligne.
 
-Police locale et assets optimisés pour éviter les dépendances réseau au runtime ; vérifier licences et disponibilités lors du bootstrap. Aucun token GitHub côté client. L'activité GitHub repose sur un snapshot statique de données publiques actualisé au build ; TanStack Query n'est pas obligatoire en V1. L'horloge locale est affichée côté client.
+Police locale et assets optimisés pour éviter les dépendances réseau au runtime ; vérifier licences et disponibilités lors du bootstrap. Aucun token GitHub côté client. L'activité GitHub repose sur un snapshot statique de données publiques actualisé au build ; TanStack Query n'est pas obligatoire en V1.
 
 ### Contenus et architectures interactives — atelier éditorial
 
-Voir [CONTENT.md](CONTENT.md). Le contenu statique typé et versionné est partagé par les widgets et fiches (références stables, bilinguisme préparé, validation humaine des faits et assets). React Flow est utilisé dans la fiche d’architecture de Botty (#35). Le diagramme propose un équivalent textuel accessible et reste dans une modale séparée du canvas React RND. Le schéma de travail de Botty reste soumis à validation du propriétaire. CV : trois variantes FR/EN, PDFs approuvés et manifestes de fichiers ; génération automatique au build non arbitrée.
+Voir [CONTENT.md](CONTENT.md). Le contenu statique typé et versionné est partagé par les widgets et fiches (références stables, bilinguisme préparé, validation humaine des faits et assets). React Flow est utilisé dans la fiche d’architecture de Botty (#35). Le diagramme propose un équivalent textuel accessible et reste dans une modale indépendante des panneaux. Le schéma de travail de Botty reste soumis à validation du propriétaire. CV : trois variantes FR/EN, PDFs approuvés et manifestes de fichiers ; génération automatique au build non arbitrée.
 
 Activité GitHub : collecte quotidienne des seules données publiques lors d'un build statique déclenché par GitHub Actions. Pas de jeton client, pas d'accès à des données privées ni de push automatique sur main ; fixtures de CI, snapshot daté de repli ou état indisponible. Le workflow planifié de reconstruction/publication ne peut être activé qu'après validation de #14 et autorisation explicite. Cette extension reste du build/déploiement et ne déclenche pas d'agent. Le Changelog demeure versionné.
 
-### Persistance livrée (DEV-005, #39)
+### Persistance du workspace à onglets
 
-- Zustand 5.1.0, store typé avec sélecteurs ciblés. `workspace-store.ts` porte la disposition, les préférences et l'historique ; `workspace-layout.ts` conserve les opérations pures ; `workspace-persistence.ts` valide les données au chargement.
-- Clé localStorage `popbatman-workspace`, version 1 : `layout.rects`, `layout.layers`, `layout.mobileOrder` et `preferences` (theme, sidebarCollapsed, language). La géométrie horizontale de référence utilise 1138 px, sans réécriture lors d'un changement de largeur. La borne verticale stockable est de 1 000 000 px.
-- Hydratation manuelle après montage (`skipHydration: true`). JSON invalide, version inconnue, identifiants non reconnus, coordonnées non finies, ordres incohérents ou préférences invalides : repli initial. Un layout volontairement vide est accepté. Les erreurs de lecture/écriture sont absorbées pour conserver une session utilisable ; aucune garantie de conservation après reload si le stockage est bloqué ou saturé. La lecture v1 écarte les seuls identifiants retirés (workflow, lestudio, portfolio) avant la validation des entrées restantes. Un instantané hérité valide est réenregistré après filtrage si le stockage est accessible en écriture. Pas de synchronisation entre appareils.
-- Historique de 50 transactions en mémoire, actions sans effet ignorées ; toute nouvelle modification après undo invalide redo. Undo/redo, ajout/suppression, position, dimensions, couches et ordre mobile. Reset confirmé et annulable, sans modifier les préférences. Les previews de drag/resize et modes temporaires ne sont pas persistés.
-- Présentation en lecture seule et plein écran temporaire (natif ou repli CSS) ; ils ne changent pas le layout sauvegardé. Langue typée FR/EN mais bascule effective réservée à #26.
-- CI indépendante #39 (run 46026620283) réussie, fusion par le propriétaire sur main `48d282b`. Les captures supplémentaires DEV-005 et un rapport de tests manuels ne sont pas disponibles ; ne pas présenter cette preuve CI comme une validation manuelle détaillée. Le parcours de réajout via bibliothèque d'un widget initial supprimé reste à vérifier dans la QA globale.
+La clé locale `popbatman-workspace` emploie la version 2. Elle enregistre les quatre groupes d’onglets, la disposition et les préférences de thème, de langue et de barre latérale. L’hydratation a lieu après le montage. Une sauvegarde v1 valide est migrée en conservant les modules ouverts et leurs préférences. Les coordonnées historiques sont abandonnées. Les modules sont répartis selon le groupe de référence, avec l’ordre v1 dans chaque groupe. Les trois identifiants de projet retirés sont filtrés. Une sauvegarde vide reste valide et un instantané malformé laisse la composition initiale utilisable.
 
 ### Contraintes de publication
 

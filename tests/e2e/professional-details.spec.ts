@@ -5,8 +5,8 @@ test("opens the profile, navigates related details and restores keyboard focus o
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
-  await expect(page.locator(".canvas-grid")).toHaveAttribute(
-    "data-free",
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
     "true",
   );
   const profile = page.locator('[data-widget="presentation"]');
@@ -56,6 +56,11 @@ test("shows availability badges and scroll-safe details on mobile", async ({
 }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto("./");
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await page.getByRole("tab", { name: "Disponibilité", exact: true }).click();
   const widget = page.locator('[data-widget="disponibilite"]');
   await expect(
     widget.getByText("À l’écoute de nouvelles opportunités"),
@@ -81,26 +86,27 @@ test("shows availability badges and scroll-safe details on mobile", async ({
   await expect(trigger).toBeFocused();
 });
 
-test("closes only the detail dialog when it opens from a fullscreen widget", async ({
+test("restores focus to the expanded panel when closing a detail", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
-  await page.getByRole("button", { name: "Options : Présentation" }).click();
-  await page.getByRole("button", { name: "Agrandir le widget" }).click();
-  const fullscreen = page.getByRole("dialog", {
-    name: "Présentation",
-    exact: true,
-  });
-  const trigger = fullscreen.getByRole("button", {
-    name: "Consulter le profil",
-  });
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await page.getByRole("button", { name: "Agrandir le panneau 1" }).click();
+  await expect(page.locator(".workspace-panel")).toHaveCount(1);
+  const trigger = page.getByRole("button", { name: "Consulter le profil" });
   await trigger.click();
   await expect(
     page.getByRole("dialog", { name: "Développeur polyvalent" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(fullscreen).toBeVisible();
+  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  await page.getByRole("button", { name: "Rétablir les panneaux" }).click();
+  await expect(page.locator(".workspace-panel")).toHaveCount(4);
 });
 
 test("ignores stale close events when opening another detail", async ({
@@ -108,10 +114,16 @@ test("ignores stale close events when opening another detail", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
-  await expect(page.locator(".canvas-grid")).toHaveAttribute(
-    "data-free",
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
     "true",
   );
+  await page.getByRole("tab", { name: "Disponibilité", exact: true }).click();
+  const first = page.getByRole("region", { name: "Panneau 1", exact: true });
+  await first.locator("summary[aria-label='Organiser les onglets']").click();
+  await first
+    .getByRole("button", { name: "Déplacer vers le panneau 2" })
+    .click();
   await page.getByRole("button", { name: "Consulter le profil" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleName("Développeur polyvalent");
