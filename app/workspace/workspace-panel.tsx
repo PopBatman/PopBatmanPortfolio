@@ -1,0 +1,245 @@
+import { Ellipsis, Maximize2, Minimize2, Plus, X } from "lucide-react";
+import type { DragEvent, KeyboardEvent } from "react";
+import {
+  widgetRegistry,
+  isWidgetId,
+  widgetIds,
+  type WidgetId,
+} from "./widget-registry";
+import type { PanelId } from "./workspace-layout";
+
+const tabMime = "application/x-popbatman-tab";
+
+export function tabId(id: WidgetId) {
+  return `workspace-tab-${id}`;
+}
+
+export function WorkspacePanel({
+  index,
+  tabs,
+  active,
+  opened,
+  expanded,
+  destinations,
+  onActivate,
+  onOpen,
+  onClose,
+  onExpand,
+  onMove,
+  onReorder,
+}: {
+  index: number;
+  tabs: WidgetId[];
+  active?: WidgetId;
+  opened: WidgetId[];
+  expanded: boolean;
+  destinations: PanelId[];
+  onActivate: (id: WidgetId) => void;
+  onOpen: (id: WidgetId) => void;
+  onClose: (id: WidgetId) => void;
+  onExpand: () => void;
+  onMove: (id: WidgetId, before?: WidgetId, destination?: PanelId) => void;
+  onReorder: (id: WidgetId, step: -1 | 1) => void;
+}) {
+  const available = widgetIds.filter((id) => !opened.includes(id));
+  const ExpandIcon = expanded ? Minimize2 : Maximize2;
+
+  function receive(event: DragEvent, before?: WidgetId) {
+    if (!event.dataTransfer.types.includes(tabMime)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const id = event.dataTransfer.getData(tabMime);
+    if (isWidgetId(id)) onMove(id, before);
+  }
+
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, id: WidgetId) {
+    const current = tabs.indexOf(id);
+    const target = {
+      ArrowLeft: (current + tabs.length - 1) % tabs.length,
+      ArrowRight: (current + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (target !== undefined) {
+      event.preventDefault();
+      const next = tabs[target];
+      onActivate(next);
+      document.getElementById(tabId(next))?.focus();
+    } else if (event.key === "Delete") {
+      event.preventDefault();
+      onClose(id);
+    }
+  }
+
+  return (
+    <section
+      className="workspace-panel flex min-h-0 min-w-0 flex-col rounded-xl border border-line bg-panel"
+      aria-label={`Panneau ${index + 1}`}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes(tabMime)) event.preventDefault();
+      }}
+      onDrop={(event) => receive(event)}
+    >
+      <header className="relative flex min-w-0 items-center gap-1 border-b border-line px-2 pt-1">
+        <div
+          className="tab-scroll flex min-w-0 max-w-full gap-1 overflow-x-auto"
+          role="tablist"
+          aria-label={`Onglets du panneau ${index + 1}`}
+        >
+          {tabs.map((id) => (
+            <div
+              key={id}
+              role="presentation"
+              className="tab-frame group flex shrink-0 items-center rounded-t-lg border-b-2 border-transparent bg-raised data-[active=true]:border-accent data-[active=true]:bg-selected"
+              data-active={active === id}
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData(tabMime, id);
+              }}
+              onDrop={(event) => receive(event, id)}
+            >
+              <button
+                id={tabId(id)}
+                role="tab"
+                type="button"
+                aria-selected={active === id}
+                aria-controls={`workspace-module-${id}`}
+                tabIndex={active === id ? 0 : -1}
+                className="px-3 py-2 text-sm font-semibold"
+                onKeyDown={(event) => navigate(event, id)}
+                onClick={() => onActivate(id)}
+              >
+                {widgetRegistry[id].title}
+              </button>
+              <button
+                className="tab-close grid size-7 shrink-0 place-items-center rounded-md hover:bg-panel"
+                type="button"
+                aria-label={`Fermer ${widgetRegistry[id].title}`}
+                onClick={() => onClose(id)}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+        <details
+          name={`panel-actions-${index}`}
+          className="panel-menu"
+          key={available.length}
+        >
+          <summary
+            className="icon-button"
+            id={`add-module-${index}`}
+            aria-label="Ajouter un module"
+            title="Ajouter un module"
+          >
+            <Plus size={18} aria-hidden="true" />
+          </summary>
+          <div className="panel-popover">
+            {available.length ? (
+              available.map((id) => (
+                <button type="button" key={id} onClick={() => onOpen(id)}>
+                  {widgetRegistry[id].title}
+                </button>
+              ))
+            ) : (
+              <p className="px-2 py-1 text-sm text-muted">
+                Tous les modules sont ouverts.
+              </p>
+            )}
+          </div>
+        </details>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {active && (
+            <details name={`panel-actions-${index}`} className="panel-menu">
+              <summary
+                className="icon-button"
+                aria-label="Organiser les onglets"
+                title="Organiser les onglets"
+              >
+                <Ellipsis size={17} aria-hidden="true" />
+              </summary>
+              <div className="panel-popover">
+                <button
+                  type="button"
+                  disabled={tabs[0] === active}
+                  onClick={(event) => {
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open");
+                    onReorder(active, -1);
+                  }}
+                >
+                  Déplacer à gauche
+                </button>
+                <button
+                  type="button"
+                  disabled={tabs.at(-1) === active}
+                  onClick={(event) => {
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open");
+                    onReorder(active, 1);
+                  }}
+                >
+                  Déplacer à droite
+                </button>
+                {destinations
+                  .filter((destination) => destination !== index)
+                  .map((destination) => (
+                    <button
+                      type="button"
+                      key={destination}
+                      onClick={(event) => {
+                        event.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open");
+                        onMove(active, undefined, destination);
+                      }}
+                    >
+                      Déplacer vers le panneau {destination + 1}
+                    </button>
+                  ))}
+              </div>
+            </details>
+          )}
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={
+              expanded
+                ? "Rétablir les panneaux"
+                : `Agrandir le panneau ${index + 1}`
+            }
+            onClick={onExpand}
+          >
+            <ExpandIcon size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      {tabs.length ? (
+        tabs.map((id) => {
+          const { Content } = widgetRegistry[id];
+          return (
+            <div
+              key={id}
+              id={`workspace-module-${id}`}
+              role="tabpanel"
+              aria-labelledby={tabId(id)}
+              hidden={active !== id}
+              data-widget={id}
+              className="panel-content min-h-0 flex-1 overflow-auto overscroll-contain p-4 md:p-5"
+            >
+              {active === id && <Content />}
+            </div>
+          );
+        })
+      ) : (
+        <p className="px-5 py-6 text-sm text-muted">
+          Ajoutez un module avec le bouton +.
+        </p>
+      )}
+    </section>
+  );
+}

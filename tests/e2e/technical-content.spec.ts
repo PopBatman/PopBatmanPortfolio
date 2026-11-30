@@ -5,13 +5,14 @@ test("navigates featured technologies, verified experience and the categorized s
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
-  await expect(page.locator(".canvas-grid")).toHaveAttribute(
-    "data-free",
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
     "true",
   );
   const stack = page.locator('[data-widget="stack"]');
   const featured = stack.getByRole("list", { name: "Technologies à la une" });
-  await expect(featured.getByRole("listitem")).toHaveText([
+  await expect(featured.getByRole("listitem")).toHaveCount(12);
+  await expect(featured.getByRole("button")).toHaveText([
     "Python",
     "React.js",
     "Django",
@@ -64,10 +65,11 @@ test("lists expertise and transversal autonomy on a mobile workspace", async ({
 }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto("./");
-  const add = page.getByRole("button", { name: "Ajouter un widget" });
-  await add.click();
-  await page.getByRole("searchbox").fill("Expertises");
-  await page.getByRole("button", { name: "Expertises", exact: true }).click();
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await page.getByRole("tab", { name: "Expertises", exact: true }).click();
   const widget = page.locator('[data-widget="expertises"]');
   await expect(widget.getByRole("listitem")).toHaveCount(8);
   const architecture = widget.getByRole("button", {

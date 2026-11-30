@@ -79,3 +79,7 @@ DEC-016/017 : Zustand persist v1, historique limité à 50 transactions en mémo
 ## Périmètre des études de cas V1
 
 Botty est l’unique étude de cas personnelle de la V1 (#35). LeStudio, Workflow agentique et Portfolio sont reportés. L’expertise IA agentique reste au catalogue. Le diagramme de Botty présente une architecture conceptuelle soumise à validation et son statut opérationnel est daté de l’atelier éditorial. Les anciens espaces de travail sont relus en retirant uniquement ces trois widgets.
+
+## Composition à onglets (UX-002, #47)
+
+La maquette UX-002 remplace la composition flottante. Quatre dispositions projettent les mêmes modules ouverts. Les onglets sont réorganisables et transférables. Mobile affiche un panneau. Zustand conserve les onglets et préférences dans un instantané v2. Les décisions historiques sur la géométrie flottante et le mode présentation décrivent désormais les itérations précédentes.

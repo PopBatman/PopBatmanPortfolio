@@ -5,8 +5,8 @@ test("orders all experiences and opens detailed and concise career records", asy
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
-  await expect(page.locator(".canvas-grid")).toHaveAttribute(
-    "data-free",
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
     "true",
   );
   const timeline = page.locator('[data-widget="experiences"]');
@@ -97,10 +97,14 @@ test("adds the education and interests widgets on mobile without horizontal over
 }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await page.goto("./");
-  const add = page.getByRole("button", { name: "Ajouter un widget" });
-  await add.click();
-  await page.getByRole("searchbox").fill("Formations");
-  await page.getByRole("button", { name: "Formations", exact: true }).click();
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  const add = page
+    .locator(".workspace-panel")
+    .locator("summary[aria-label='Ajouter un module']");
+  await page.getByRole("tab", { name: "Formations", exact: true }).click();
   const education = page.locator('[data-widget="formations"]');
   await expect(education.getByRole("listitem")).toHaveCount(4);
   await expect(education.getByText("Apprentissage autodidacte")).toBeVisible();
@@ -112,7 +116,6 @@ test("adds the education and interests widgets on mobile without horizontal over
   await page.keyboard.press("Escape");
   await expect(degree).toBeFocused();
   await add.click();
-  await page.getByRole("searchbox").fill("Centres");
   await page
     .getByRole("button", { name: "Centres d’intérêt", exact: true })
     .click();

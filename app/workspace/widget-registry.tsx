@@ -15,11 +15,13 @@ import {
   SKILLS_ID,
   STACK_ID,
 } from "../content/technical-content";
-import { autonomyLevels } from "../content/technical-classification";
+import {
+  autonomyLevels,
+  technologyCategories,
+} from "../content/technical-classification";
 import { BOTTY_ID, BOTTY_ARCHITECTURE_ID } from "../content/botty-content";
 import { DetailsButton } from "./professional-details";
 import type { ComponentType } from "react";
-import type { Size } from "./geometry";
 
 function Presentation() {
   const copy = approvedCopy(profile, "fr");
@@ -29,14 +31,16 @@ function Presentation() {
     .map(({ copy }) => copy.title);
   return (
     <div className="profile">
-      <div className="profile-initials" aria-hidden="true">
-        <span>{profile.initials}</span>
-      </div>
       <div className="profile-copy">
         <h1>
           {copy.title} <span aria-hidden="true">/</span>
         </h1>
         <p className="profile-description">{disciplines.join(" · ")}</p>
+        {copy.paragraphs?.map((line) => (
+          <p key={line} className="profile-description">
+            {line}
+          </p>
+        ))}
         <DetailsButton id={PROFILE_ID}>Consulter le profil</DetailsButton>
       </div>
     </div>
@@ -100,23 +104,26 @@ function Experience() {
       (b.entity.period.end ?? Infinity) - (a.entity.period.end ?? Infinity),
   );
   return (
-    <ol className="timeline">
-      {entries.map(({ entity, copy }) => (
-        <li key={entity.id}>
-          <strong>
-            <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
-          </strong>
-          <p>
-            {entity.role.fr} · {formatYears(entity.period, "fr")}
-          </p>
-          {entity.technologies.length > 0 && (
-            <p className="timeline-technologies">
-              {entity.technologies.join(" · ")}
+    <>
+      <h2 className="module-heading">Expériences professionnelles</h2>
+      <ol className="timeline career-list">
+        {entries.map(({ entity, copy }) => (
+          <li key={entity.id}>
+            <strong>
+              <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
+            </strong>
+            <p>
+              {entity.role.fr} · {formatYears(entity.period, "fr")}
             </p>
-          )}
-        </li>
-      ))}
-    </ol>
+            {entity.technologies.length > 0 && (
+              <p className="timeline-technologies">
+                {entity.technologies.join(" · ")}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
@@ -152,13 +159,21 @@ function Interests() {
 function Stack() {
   return (
     <>
-      <ul className="stack" aria-label="Technologies à la une">
+      <h2 className="module-heading">Stack technique</h2>
+      <ul className="stack technology-grid" aria-label="Technologies à la une">
         {featuredTechnologyIds.map((id) => {
           const detail = getPublishedDetail(id, "fr");
           return (
             detail && (
               <li key={id}>
-                <DetailsButton id={id}>{detail.copy.title}</DetailsButton>
+                <div>
+                  <DetailsButton id={id}>{detail.copy.title}</DetailsButton>
+                  {detail.entity.kind === "technology" && (
+                    <p className="text-xs text-muted">
+                      {technologyCategories[detail.entity.category]}
+                    </p>
+                  )}
+                </div>
               </li>
             )
           );
@@ -188,15 +203,49 @@ function Expertise() {
 }
 
 function Botty() {
+  const project = getPublishedDetail(BOTTY_ID, "fr");
+  const architecture = getPublishedDetail(BOTTY_ARCHITECTURE_ID, "fr");
+  if (!project) return null;
   return (
-    <div className="project">
-      <BarChart3 size={26} aria-hidden="true" />
-      <div>
-        <h3>Botty</h3>
-        <p>Signaux d’achat et de vente</p>
-        <DetailsButton id={BOTTY_ID}>Consulter l’étude de cas</DetailsButton>
+    <>
+      <div className="project mb-4">
+        <BarChart3 size={26} aria-hidden="true" />
+        <div>
+          <h3>{project.copy.title}</h3>
+          <p>Signaux d’achat et de vente</p>
+        </div>
       </div>
-    </div>
+      <div className="botty-overview grid gap-3">
+        <div className="rounded-lg border border-line bg-raised p-3">
+          {project.copy.paragraphs?.map((paragraph) => (
+            <p className="text-xs leading-relaxed text-muted" key={paragraph}>
+              {paragraph}
+            </p>
+          ))}
+          <p className="mt-2 text-xs font-semibold">Arrêt du produit prévu</p>
+          <DetailsButton id={BOTTY_ID}>Consulter l’étude de cas</DetailsButton>
+        </div>
+        {architecture?.entity.kind === "architecture" &&
+          architecture.entity.diagram && (
+            <div className="rounded-lg border border-line p-3">
+              <h4 className="text-sm font-semibold">Architecture</h4>
+              <ol className="architecture-preview my-2 flex flex-wrap gap-1">
+                {architecture.entity.diagram.nodes.map(({ id, label }) => (
+                  <li
+                    key={id}
+                    className="rounded-md border border-line bg-raised px-2 py-1 text-xs"
+                  >
+                    {label}
+                  </li>
+                ))}
+              </ol>
+              <DetailsButton id={BOTTY_ARCHITECTURE_ID}>
+                Architecture de Botty
+              </DetailsButton>
+            </div>
+          )}
+      </div>
+    </>
   );
 }
 
@@ -223,43 +272,38 @@ type Category =
 type Definition = {
   title: string;
   category: Category;
-  minimum: Size;
   Content: ComponentType;
 };
 
 function widget(
   title: string,
   category: Category,
-  width: number,
-  height: number,
   Content: ComponentType = PendingContent,
 ): Definition {
-  return { title, category, minimum: { width, height }, Content };
+  return { title, category, Content };
 }
 
 export const widgetRegistry = {
-  presentation: widget("Présentation", "identity", 288, 216, Presentation),
+  presentation: widget("Présentation", "identity", Presentation),
 
-  disponibilite: widget("Disponibilité", "identity", 176, 105, Availability),
+  disponibilite: widget("Disponibilité", "identity", Availability),
 
-  contact: widget("Contact", "contact", 176, 106, Contact),
+  contact: widget("Contact", "contact", Contact),
 
-  experiences: widget("Expériences", "career", 230, 147, Experience),
+  experiences: widget("Expériences", "career", Experience),
 
-  stack: widget("Stack technique", "engineering", 230, 145, Stack),
+  stack: widget("Stack technique", "engineering", Stack),
 
-  botty: widget("Botty", "projects", 180, 110, Botty),
-  cv: widget("CV", "identity", 176, 105),
-  formations: widget("Formations", "career", 180, 105, Education),
-  expertises: widget("Expertises", "engineering", 180, 105, Expertise),
-  architecture: widget("Architecture", "engineering", 180, 105, Architecture),
-  activite: widget("Activité GitHub", "activity", 190, 105),
-  changelog: widget("Changelog", "activity", 180, 105),
-  interets: widget("Centres d’intérêt", "personal", 180, 105, Interests),
-  reseaux: widget("Réseaux", "contact", 176, 105),
+  botty: widget("Botty", "projects", Botty),
+  cv: widget("CV", "identity"),
+  formations: widget("Formations", "career", Education),
+  expertises: widget("Expertises", "engineering", Expertise),
+  architecture: widget("Architecture", "engineering", Architecture),
+  activite: widget("Activité GitHub", "activity"),
+  changelog: widget("Changelog", "activity"),
+  interets: widget("Centres d’intérêt", "personal", Interests),
+  reseaux: widget("Réseaux", "contact"),
 };
-
-export const WIDGET_DRAG_TYPE = "application/x-popbatman-widget";
 
 export type WidgetId = keyof typeof widgetRegistry;
 export const widgetIds = Object.keys(widgetRegistry) as WidgetId[];

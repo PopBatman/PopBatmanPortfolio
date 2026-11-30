@@ -1,128 +1,52 @@
-import { REFERENCE_WIDTH, type Rect } from "./geometry";
-import { widgetRegistry, type WidgetId } from "./widget-registry";
+import type { WidgetId } from "./widget-registry";
 
-export type LayerAction = "front" | "forward" | "backward" | "back";
-type Layout = Partial<Record<WidgetId, Rect>>;
+export const panelIds = [0, 1, 2, 3] as const;
+export type PanelId = (typeof panelIds)[number];
+export type Panels = [WidgetId[], WidgetId[], WidgetId[], WidgetId[]];
 
-export type WorkspaceLayout = {
-  rects: Layout;
-  layers: WidgetId[];
-  mobileOrder: WidgetId[];
-};
+export const presets = {
+  solo: [[0, 1, 2, 3]],
+  columns: [
+    [0, 2],
+    [1, 3],
+  ],
+  rows: [
+    [0, 1],
+    [2, 3],
+  ],
+  four: [[0], [1], [2], [3]],
+} as const satisfies Record<string, readonly (readonly PanelId[])[]>;
 
-export type LayoutAction =
-  | { type: "add"; id: WidgetId; rect?: Rect }
-  | { type: "remove"; id: WidgetId }
-  | { type: "place"; id: WidgetId; rect: Rect }
-  | { type: "layer"; id: WidgetId; action: LayerAction }
-  | { type: "reorder"; id: WidgetId; step: -1 | 1 };
+export type Preset = keyof typeof presets;
+export const defaultPanels: Panels = [
+  ["presentation", "disponibilite", "contact"],
+  ["stack", "expertises"],
+  ["experiences", "formations"],
+  ["botty", "architecture"],
+];
 
-const initialRects = {
-  presentation: { x: 0, y: 0, width: 753, height: 322 },
-  disponibilite: { x: 771, y: 0, width: 367, height: 162 },
-  contact: { x: 771, y: 180, width: 367, height: 142 },
-  experiences: { x: 0, y: 340, width: 560, height: 208 },
-  stack: { x: 578, y: 340, width: 560, height: 208 },
-  botty: { x: 0, y: 566, width: 367, height: 143 },
-} satisfies Layout;
-
-const initialOrder = Object.keys(initialRects) as WidgetId[];
-
-export const initialLayout: WorkspaceLayout = {
-  rects: initialRects,
-  layers: initialOrder,
-  mobileOrder: initialOrder,
-};
-
-function moveItem(items: WidgetId[], id: WidgetId, destination: number) {
-  const source = items.indexOf(id);
-  const target = Math.max(0, Math.min(items.length - 1, destination));
-  if (source === target) return items;
-  const result = [...items];
-  result.splice(source, 1);
-  result.splice(target, 0, id);
-  return result;
+export function homePanel(id: WidgetId): PanelId {
+  return panelIds.find((panel) => defaultPanels[panel].includes(id)) ?? 0;
 }
 
-export function layoutBottom(rects: Rect[]) {
-  return Math.max(0, ...rects.map(({ y, height }) => y + height));
-}
-
-export function newWidgetRect(id: WidgetId, y: number): Rect {
-  const { minimum } = widgetRegistry[id];
-  return {
-    x: 0,
-    y,
-    width: Math.max(REFERENCE_WIDTH / 3, minimum.width),
-    height: Math.max(152, minimum.height),
-  };
-}
-
-export function applyLayoutAction(
-  state: WorkspaceLayout,
-  action: LayoutAction,
-): WorkspaceLayout {
-  const { id } = action;
-  if (action.type === "add") {
-    if (state.rects[id]) return state;
-    return {
-      rects: {
-        ...state.rects,
-        [id]:
-          action.rect ??
-          newWidgetRect(id, layoutBottom(Object.values(state.rects)) + 18),
-      },
-      layers: [...state.layers, id],
-      mobileOrder: [...state.mobileOrder, id],
-    };
-  }
-  if (!state.rects[id]) return state;
-
-  switch (action.type) {
-    case "remove": {
-      const rects = { ...state.rects };
-      delete rects[id];
-      return {
-        rects,
-        layers: state.layers.filter((item) => item !== id),
-        mobileOrder: state.mobileOrder.filter((item) => item !== id),
-      };
-    }
-    case "place": {
-      const previous = state.rects[id];
-      const next = action.rect;
-      if (sameRect(previous, next)) return state;
-      return { ...state, rects: { ...state.rects, [id]: next } };
-    }
-    case "reorder": {
-      const mobileOrder = moveItem(
-        state.mobileOrder,
-        id,
-        state.mobileOrder.indexOf(id) + action.step,
-      );
-      return mobileOrder === state.mobileOrder
-        ? state
-        : { ...state, mobileOrder };
-    }
-    case "layer": {
-      const position = state.layers.indexOf(id);
-      const destinations = {
-        front: state.layers.length - 1,
-        forward: position + 1,
-        backward: position - 1,
-        back: 0,
-      };
-      const layers = moveItem(state.layers, id, destinations[action.action]);
-      return layers === state.layers ? state : { ...state, layers };
-    }
-  }
-}
-
-export function sameRect(a: Rect, b: Rect) {
-  return (
-    Math.abs(a.x - b.x) < 1e-6 &&
-    Math.abs(a.y - b.y) < 1e-6 &&
-    Math.abs(a.width - b.width) < 1e-6 &&
-    Math.abs(a.height - b.height) < 1e-6
+export function moveTab(
+  panels: Panels,
+  id: WidgetId,
+  destination: PanelId,
+  before?: WidgetId,
+): Panels {
+  if (id === before || !panels.some((tabs) => tabs.includes(id))) return panels;
+  const next = normalizePanels(panels, (tabs) =>
+    tabs.filter((tab) => tab !== id),
   );
+  const index = before ? next[destination].indexOf(before) : -1;
+  next[destination].splice(index < 0 ? next[destination].length : index, 0, id);
+  return next;
+}
+
+export function normalizePanels(
+  panels: Panels,
+  map: (tabs: WidgetId[]) => WidgetId[],
+): Panels {
+  return [map(panels[0]), map(panels[1]), map(panels[2]), map(panels[3])];
 }

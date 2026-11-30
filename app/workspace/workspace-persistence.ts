@@ -1,133 +1,108 @@
 import type { PersistStorage } from "zustand/middleware";
-import { REFERENCE_WIDTH, type Rect } from "./geometry";
-import { isWidgetId, widgetRegistry, type WidgetId } from "./widget-registry";
-import type { WorkspaceLayout } from "./workspace-layout";
+import { isWidgetId, type WidgetId } from "./widget-registry";
+import {
+  homePanel,
+  presets,
+  type Panels,
+  type Preset,
+} from "./workspace-layout";
 
 export const WORKSPACE_STORAGE_KEY = "popbatman-workspace";
-export const WORKSPACE_STORAGE_VERSION = 1;
-export const MAX_CANVAS_BOTTOM = 1_000_000;
-const retiredWidgets = new Set(["workflow", "lestudio", "portfolio"]);
+export const WORKSPACE_STORAGE_VERSION = 2;
+const retired = new Set(["workflow", "lestudio", "portfolio"]);
 
 export type Preferences = {
   theme: "dark" | "light";
   sidebarCollapsed: boolean;
   language: "fr" | "en";
 };
-
-export type PersistedWorkspace = {
-  layout: WorkspaceLayout;
+export type WorkspaceSnapshot = {
+  panels: Panels;
+  preset: Preset;
   preferences: Preferences;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function record(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-function decodeRect(id: WidgetId, value: unknown): Rect | null {
-  if (!isRecord(value)) return null;
-  const { x, y, width, height } = value;
-  if (
-    typeof x !== "number" ||
-    typeof y !== "number" ||
-    typeof width !== "number" ||
-    typeof height !== "number" ||
-    ![x, y, width, height].every(Number.isFinite) ||
-    x < 0 ||
-    y < 0 ||
-    width <= 0 ||
-    height < widgetRegistry[id].minimum.height ||
-    x + width > REFERENCE_WIDTH + 1e-6 ||
-    y + height > MAX_CANVAS_BOTTOM
-  )
-    return null;
-  return { x, y, width, height };
+function decodePreferences(value: unknown): Preferences | null {
+  if (!record(value)) return null;
+  const { theme, sidebarCollapsed, language } = value;
+  return (theme === "dark" || theme === "light") &&
+    typeof sidebarCollapsed === "boolean" &&
+    (language === "fr" || language === "en")
+    ? { theme, sidebarCollapsed, language }
+    : null;
 }
 
-export function isStorableRect(id: WidgetId, rect: Rect) {
-  return decodeRect(id, rect) !== null;
-}
-
-function decodeOrder(value: unknown, active: Set<WidgetId>): WidgetId[] | null {
+function decodeTabs(value: unknown, legacy = false): WidgetId[] | null {
   if (!Array.isArray(value)) return null;
-  const retained = value.filter((id) => !retiredWidgets.has(id));
-  if (retained.length !== active.size) return null;
-  const remaining = new Set(active);
-  const order: WidgetId[] = [];
-  for (const id of retained) {
-    if (typeof id !== "string" || !isWidgetId(id) || !remaining.delete(id))
-      return null;
-    order.push(id);
+  const tabs: WidgetId[] = [];
+  for (const id of value) {
+    if (typeof id !== "string") return null;
+    if (legacy && retired.has(id)) continue;
+    if (!isWidgetId(id) || tabs.includes(id)) return null;
+    tabs.push(id);
   }
-  return order;
+  return tabs;
 }
 
-export function decodeWorkspace(value: unknown): PersistedWorkspace | null {
-  if (
-    !isRecord(value) ||
-    !isRecord(value.layout) ||
-    !isRecord(value.preferences)
-  )
-    return null;
-  const { rects, layers, mobileOrder } = value.layout;
-  const { theme, sidebarCollapsed, language } = value.preferences;
-  if (
-    !isRecord(rects) ||
-    typeof sidebarCollapsed !== "boolean" ||
-    (theme !== "dark" && theme !== "light") ||
-    (language !== "fr" && language !== "en")
-  )
-    return null;
+export function decodeSnapshot(
+  value: unknown,
+  version: number,
+): WorkspaceSnapshot | null {
+  if (!record(value)) return null;
+  const preferences = decodePreferences(value.preferences);
+  if (!preferences) return null;
 
-  const validRects: WorkspaceLayout["rects"] = {};
-  const active = new Set<WidgetId>();
-  for (const [id, candidate] of Object.entries(rects)) {
-    if (retiredWidgets.has(id)) continue;
-    if (!isWidgetId(id)) return null;
-    const rect = decodeRect(id, candidate);
-    if (!rect) return null;
-    validRects[id] = rect;
-    active.add(id);
-  }
-  const validLayers = decodeOrder(layers, active);
-  const validMobileOrder = decodeOrder(mobileOrder, active);
-  if (!validLayers || !validMobileOrder) return null;
-  return {
-    layout: {
-      rects: validRects,
-      layers: validLayers,
-      mobileOrder: validMobileOrder,
-    },
-    preferences: { theme, sidebarCollapsed, language },
-  };
-}
-
-function containsRetiredWidgets(value: unknown) {
-  if (!isRecord(value) || !isRecord(value.layout)) return false;
-  const { rects, layers, mobileOrder } = value.layout;
-  return (
-    (isRecord(rects) &&
-      Object.keys(rects).some((id) => retiredWidgets.has(id))) ||
-    [layers, mobileOrder].some(
-      (order) =>
-        Array.isArray(order) && order.some((id) => retiredWidgets.has(id)),
+  if (version === 1) {
+    if (!record(value.layout) || !record(value.layout.rects)) return null;
+    const ids = decodeTabs(Object.keys(value.layout.rects), true);
+    const layers = decodeTabs(value.layout.layers, true);
+    const order = decodeTabs(value.layout.mobileOrder, true);
+    if (
+      !ids ||
+      !layers ||
+      !order ||
+      ids.length !== layers.length ||
+      ids.length !== order.length ||
+      !ids.every((id) => layers.includes(id) && order.includes(id))
     )
-  );
+      return null;
+    const panels: Panels = [[], [], [], []];
+    for (const id of order) panels[homePanel(id)].push(id);
+    return { panels, preset: "four", preferences };
+  }
+
+  const { panels, preset } = value;
+  if (
+    version !== WORKSPACE_STORAGE_VERSION ||
+    typeof preset !== "string" ||
+    !Object.hasOwn(presets, preset) ||
+    !Array.isArray(panels) ||
+    panels.length !== 4
+  )
+    return null;
+  const parsed = panels.map((tabs) => decodeTabs(tabs));
+  if (!parsed.every((tabs) => tabs !== null)) return null;
+  const tabs = parsed.flat();
+  if (new Set(tabs).size !== tabs.length) return null;
+  return { panels: parsed as Panels, preset: preset as Preset, preferences };
 }
 
-export const workspaceStorage: PersistStorage<PersistedWorkspace> = {
+export const workspaceStorage: PersistStorage<WorkspaceSnapshot> = {
   getItem(name) {
     try {
       const raw = window.localStorage.getItem(name);
       if (!raw) return null;
-      const value: unknown = JSON.parse(raw);
-      if (!isRecord(value) || value.version !== WORKSPACE_STORAGE_VERSION)
-        return null;
-      const state = decodeWorkspace(value.state);
+      const saved: unknown = JSON.parse(raw);
+      if (!record(saved) || typeof saved.version !== "number") return null;
+      const state = decodeSnapshot(saved.state, saved.version);
       if (!state) return null;
-      const snapshot = { state, version: WORKSPACE_STORAGE_VERSION };
-      if (containsRetiredWidgets(value.state))
-        workspaceStorage.setItem(name, snapshot);
-      return snapshot;
+      const result = { state, version: WORKSPACE_STORAGE_VERSION };
+      if (saved.version === 1) workspaceStorage.setItem(name, result);
+      return result;
     } catch {
       return null;
     }
@@ -136,14 +111,14 @@ export const workspaceStorage: PersistStorage<PersistedWorkspace> = {
     try {
       window.localStorage.setItem(name, JSON.stringify(value));
     } catch {
-      // The session remains usable with blocked storage or an exhausted quota.
+      /* Use in-memory state. */
     }
   },
   removeItem(name) {
     try {
       window.localStorage.removeItem(name);
     } catch {
-      // Storage access is optional.
+      /* Storage can be unavailable. */
     }
   },
 };
