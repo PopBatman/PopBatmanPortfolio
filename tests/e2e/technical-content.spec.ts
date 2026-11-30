@@ -26,6 +26,25 @@ test("navigates featured technologies, verified experience and the categorized s
     "Claude",
     "n8n",
   ]);
+  const logos = featured.locator("img");
+  await expect(logos).toHaveCount(10);
+  for (const logo of await logos.all()) {
+    await logo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        logo.evaluate((element, prefix) => {
+          if (!(element instanceof HTMLImageElement)) return false;
+          const source = new URL(element.currentSrc || element.src);
+          return (
+            element.complete &&
+            element.naturalWidth > 0 &&
+            source.pathname.startsWith(prefix + "/assets/technologies/")
+          );
+        }, process.env.NEXT_PUBLIC_BASE_PATH ?? ""),
+      )
+      .toBe(true);
+    await expect(logo).toHaveAttribute("alt", "");
+  }
   const python = featured.getByRole("button", { name: "Python", exact: true });
   await python.press("Enter");
   const dialog = page.getByRole("dialog");

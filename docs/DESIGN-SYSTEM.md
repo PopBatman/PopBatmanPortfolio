@@ -14,7 +14,7 @@ La maquette UX-002 (#47) est la référence de composition. La palette industrie
 | Texte secondaire | #B7B8BA | #555860 |
 | Accent | #FFD600 | #FFD600 |
 
-Les surfaces sont pleines et les bordures fines. Les titres utilisent Space Grotesk, les commandes et textes utilisent Inter. IBM Plex Mono sert au libellé de version. Le jaune signale la disposition choisie, le trait sous l’onglet actif et les actions principales. La présentation emploie un filet jaune et le titre validé. Les initiales restent dans la marque compacte.
+Les surfaces sont pleines et les bordures fines. Les titres utilisent Space Grotesk, les commandes et textes utilisent Inter. IBM Plex Mono sert au libellé de version. Le jaune signale la disposition choisie, le trait sous l’onglet actif et les actions principales. La présentation associe un cadre typographique PW au titre validé. UX-003 affine les cartes techniques, les jalons du parcours et la composition de Botty. La provenance des ressources et les visuels en attente figurent dans [l’inventaire des visuels](design/ASSETS.md).
 
 ## Composition et interactions
 
