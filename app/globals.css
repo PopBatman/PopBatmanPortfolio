@@ -266,55 +266,6 @@
 .module-list {
   @apply mt-4 grid gap-2;
 }
-.module-list li {
-  @apply rounded-lg border border-line px-3 py-2;
-}
-.module-list p {
-  @apply text-sm text-muted;
-}
-.career-list {
-  --career-line: 13px;
-  padding-top: clamp(18px, 4cqw, 36px);
-}
-.career-list li {
-  position: relative;
-  display: grid;
-  grid-template-columns: clamp(36px, 11cqw, 85px) minmax(0, 1fr);
-  gap: clamp(12px, 4cqw, 34px);
-  padding: 0 0 clamp(24px, 6cqw, 46px)
-    calc(var(--career-line) + clamp(14px, 5cqw, 36px));
-}
-.career-list li::before {
-  position: absolute;
-  inset-inline-start: var(--career-line);
-  top: 27px;
-  height: 100%;
-  width: 2px;
-  background: #ffd600;
-  content: "";
-}
-.career-list li:last-child::before {
-  display: none;
-}
-.career-list li::after {
-  position: absolute;
-  inset-inline-start: calc(var(--career-line) - 8px);
-  top: 18px;
-  width: 18px;
-  height: 18px;
-  border: 3px solid #ffd600;
-  border-radius: 50%;
-  background: var(--surface);
-  content: "";
-}
-.career-symbol {
-  width: 100%;
-  height: clamp(32px, 10cqw, 76px);
-}
-.career-list .detail-link {
-  color: var(--text);
-  font: 700 clamp(17px, 3.45cqw, 25px)/1.16 var(--font-title);
-}
 .botty-overview {
   @apply grid items-start gap-3;
   min-height: 100%;
@@ -386,49 +337,6 @@
   text-underline-offset: 3px;
 }
 
-.professional-dialog {
-  width: min(600px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  margin: auto;
-  padding: clamp(16px, 4vw, 28px);
-  color: var(--text);
-  background: var(--sidebar);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.professional-dialog header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.professional-dialog header form {
-  margin-inline-start: auto;
-}
-.professional-dialog h2 {
-  font: 700 clamp(24px, 4vw, 34px) / 1.1 var(--font-title);
-}
-.professional-dialog p,
-.professional-terms,
-.professional-dialog nav {
-  margin-top: 16px;
-}
-.professional-dialog h3,
-.professional-terms dt {
-  font-size: 14px;
-  font-weight: 700;
-}
-.professional-terms dd {
-  margin: 2px 0 8px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.professional-dialog nav {
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
 .professional-section {
   margin-top: 16px;
 }
@@ -467,4 +375,381 @@
 .architecture-flow + section button[aria-pressed="true"] {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* The consultation uses the size of its panel, independent of the workspace preset. */
+.panel-content:has(> .consultation) {
+  padding: 0;
+  overflow: hidden;
+}
+.consultation {
+  @apply grid h-full min-h-0 min-w-0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.consultation-master,
+.consultation-detail {
+  @apply min-h-0 min-w-0 overflow-y-auto overscroll-contain;
+  scrollbar-width: thin;
+}
+.consultation-master {
+  padding: 16px var(--spacing-editorial);
+}
+.consultation-detail {
+  padding: 18px var(--spacing-editorial);
+  overflow-wrap: anywhere;
+}
+.consultation[data-detail="true"] > .consultation-master {
+  display: none;
+}
+@container (min-width: 820px) {
+  .consultation[data-detail="true"][data-split="true"] {
+    grid-template-columns: minmax(285px, 32%) minmax(0, 1fr);
+  }
+  .consultation[data-detail="true"][data-split="true"][data-cards="true"] {
+    grid-template-columns: minmax(360px, 52%) minmax(0, 1fr);
+  }
+  .consultation[data-detail="true"][data-split="true"] > .consultation-master {
+    display: block;
+    border-inline-end: 1px solid var(--border);
+  }
+}
+.detail-back,
+.detail-primary {
+  @apply mb-3 inline-flex min-h-9 items-center gap-2 rounded-md border border-line px-3 text-sm font-semibold;
+}
+.detail-back:hover {
+  background: var(--inset);
+}
+.detail-primary {
+  @apply mt-3 mb-0 border-transparent bg-accent text-[#151515];
+}
+.entity-hero,
+.detail-block {
+  @apply min-w-0 rounded-xl border border-line p-4;
+}
+.entity-hero {
+  @apply relative isolate flex flex-wrap items-center gap-4 overflow-hidden bg-raised;
+  padding: clamp(16px, 3cqw, 32px);
+}
+.entity-hero h2 {
+  font: 700 clamp(25px, 4.2cqw, 56px)/1.03 var(--font-title);
+  letter-spacing: -0.035em;
+}
+.entity-hero h2:focus-visible {
+  outline-offset: 3px;
+}
+.entity-hero p {
+  @apply mt-2 max-w-[65ch] text-sm leading-relaxed text-muted;
+}
+.entity-hero .detail-kicker {
+  @apply mt-0 mb-2 text-xs font-bold tracking-widest text-accent-ink uppercase;
+}
+.technology-hero,
+.experience-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.technology-hero::after,
+.experience-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -8% 0 auto;
+  width: 20%;
+  background: linear-gradient(145deg, #ffd60070, transparent 80%);
+  transform: skewX(-22deg);
+  border-inline-start: 2px solid #ffd60080;
+  content: "";
+}
+.technology-hero > span,
+.technology-hero img,
+.technology-hero > span > svg {
+  width: clamp(50px, 10cqw, 140px);
+  height: clamp(50px, 10cqw, 140px);
+}
+.hero-emblem {
+  @apply grid size-16 place-items-center rounded-xl border border-line bg-panel text-accent-ink;
+}
+.hero-watermark {
+  @apply pointer-events-none absolute -right-8 -bottom-12 -z-10 size-52 -rotate-12 text-ink opacity-10;
+}
+.detail-metadata {
+  @apply my-3 flex flex-wrap gap-2 rounded-lg border border-line p-3;
+}
+.detail-metadata > div {
+  @apply min-w-0 flex-[1_1_105px];
+}
+.detail-metadata dt {
+  @apply text-xs text-muted;
+}
+.detail-metadata dd {
+  @apply mt-1 text-base font-semibold;
+}
+.detail-block {
+  @apply mt-3;
+}
+.detail-block h3 {
+  @apply mb-3 flex items-center gap-2 text-base font-bold;
+  font-family: var(--font-title);
+}
+.detail-block h3 svg,
+.catalogue-heading svg,
+.career-heading > svg {
+  @apply shrink-0 text-accent-ink;
+}
+.detail-columns,
+.related-cards {
+  @apply grid gap-x-3;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.related-cards {
+  row-gap: 8px;
+}
+.editorial-bullets {
+  @apply grid list-[square] gap-2 pl-5 text-sm text-muted marker:text-accent-ink;
+}
+.consultation-card {
+  @apply flex h-full min-h-12 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-line bg-panel p-2.5 text-left text-sm;
+}
+button.consultation-card:hover,
+button.career-card:hover {
+  background: var(--inset);
+}
+button[data-selected="true"].consultation-card,
+button[data-selected="true"].career-card {
+  border-color: var(--accent-text);
+  background: var(--selected);
+}
+.consultation-card small {
+  @apply mt-1 block text-xs text-muted;
+}
+.consultation-card svg {
+  flex: none;
+}
+.career-heading,
+.catalogue-heading {
+  @apply mb-4 flex flex-wrap items-center gap-3;
+}
+.career-heading h2,
+.catalogue-heading h2 {
+  @apply flex items-center gap-2 font-bold;
+  font-family: var(--font-title);
+  font-size: clamp(18px, 3cqw, 29px);
+}
+.career-heading p,
+.catalogue-heading p {
+  @apply text-xs text-muted;
+}
+.career-list {
+  @apply relative grid gap-3 pl-5;
+}
+.career-list::before {
+  @apply absolute top-8 bottom-8 left-1.5 w-px bg-accent;
+  content: "";
+}
+.career-list li {
+  @apply relative min-w-0;
+}
+.career-list li::before {
+  @apply absolute top-7 -left-[18px] size-2.5 rounded-full border-2 border-accent bg-panel;
+  content: "";
+}
+.career-card {
+  @apply flex w-full min-w-0 items-center gap-3 rounded-lg border border-line p-3 text-left;
+}
+.career-card strong {
+  @apply block text-base;
+  font-family: var(--font-title);
+}
+.career-card > svg {
+  @apply ml-auto shrink-0 text-muted;
+}
+.career-symbol {
+  @apply grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-raised text-accent-ink;
+}
+.career-symbol svg {
+  @apply size-7;
+}
+.career-summary {
+  @apply mt-1 text-xs;
+}
+.consultation[data-detail="true"] .career-summary {
+  display: none;
+}
+.catalogue-search,
+.catalogue-filters select {
+  @apply min-h-9 w-full min-w-0 rounded-md border border-line bg-panel px-2 text-sm;
+}
+.catalogue-search {
+  @apply flex flex-[2_1_13rem] items-center gap-2 text-muted;
+}
+.catalogue-search input {
+  @apply w-full min-w-0 bg-transparent py-1.5 text-ink;
+}
+.catalogue-filters {
+  @apply flex flex-wrap gap-2;
+}
+.catalogue-filters > label:not(.catalogue-search) {
+  @apply flex-[1_1_9rem] min-w-0;
+}
+.catalogue-categories {
+  @apply mt-2 flex flex-wrap gap-1.5;
+}
+.catalogue-categories button {
+  @apply min-h-8 rounded-md border border-line px-2 text-xs font-semibold;
+}
+.catalogue-categories button[aria-pressed="true"] {
+  @apply border-transparent bg-accent text-[#151515];
+}
+.catalogue-counts {
+  @apply flex flex-wrap gap-3 text-xs text-muted;
+}
+.catalogue-counts div {
+  @apply grid grid-cols-[auto_1fr] gap-x-2 border-l border-line pl-3;
+}
+.catalogue-counts svg {
+  @apply row-span-2 size-5 self-center;
+}
+.catalogue-counts dd {
+  @apply order-first col-start-2 text-xl font-bold text-ink;
+}
+.catalogue-counts dt {
+  @apply col-start-2;
+}
+.catalogue-list {
+  @apply grid gap-1.5;
+}
+.catalogue-list .technology-card > span:last-of-type {
+  flex: 1;
+}
+.catalogue-grid,
+.career-tech-grid,
+.profile-expertise {
+  @apply grid gap-2;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+}
+.catalogue-grid .technology-card,
+.career-tech-grid .technology-card,
+.profile-expertise .technology-card {
+  @apply min-h-24 flex-col justify-center text-center;
+}
+.catalogue-grid .technology-card {
+  @apply min-h-27;
+}
+.catalogue-grid li,
+.career-tech-grid li,
+.profile-expertise li {
+  @apply min-w-0;
+}
+.profile-hero {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.profile-hero .editorial-monogram {
+  @apply w-full max-w-[260px];
+}
+.profile-facts p {
+  @apply flex items-center gap-2;
+}
+.profile-facts svg,
+.profile-expertise svg {
+  @apply shrink-0 text-accent-ink;
+}
+.profile-sections,
+.project-detail {
+  @apply grid gap-x-3;
+}
+.profile-career {
+  @apply flex flex-wrap items-stretch gap-2 border-t border-accent pt-3;
+}
+.profile-career li {
+  @apply flex-[1_1_105px];
+}
+.profile-career .consultation-card {
+  @apply flex-col justify-start text-center;
+}
+.project-hero {
+  @apply grid;
+}
+.project-flow {
+  @apply my-3 flex flex-wrap items-stretch gap-2;
+}
+.project-flow li {
+  @apply grid min-h-20 flex-[1_1_90px] place-items-center gap-2 rounded-lg border border-line px-2 py-3 text-center text-xs;
+}
+.project-flow svg {
+  @apply text-accent-ink;
+}
+@container (min-width: 550px) {
+  .profile-hero,
+  .project-hero {
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 1.45fr);
+  }
+  .project-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 1fr);
+  }
+  .catalogue-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 950px) {
+  .profile-hero {
+    grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.55fr) minmax(
+        160px,
+        0.65fr
+      );
+  }
+  .profile-facts {
+    @apply border-l border-line pl-4;
+  }
+  .profile-sections {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.05fr);
+  }
+  .project-detail {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .consultation:not([data-detail="true"]) .catalogue-heading {
+    @apply justify-between;
+  }
+}
+
+.profile-detail {
+  @apply grid min-w-0 gap-3;
+}
+.profile-index {
+  @apply flex flex-wrap content-start gap-1 rounded-lg border border-line p-2;
+}
+.profile-index button {
+  @apply flex min-h-8 items-center gap-2 rounded-md px-2 text-left text-xs hover:bg-raised;
+}
+.profile-index button:first-child {
+  @apply border border-line text-accent-ink;
+}
+.profile-hero h2 {
+  max-width: 13ch;
+}
+.profile-hero .editorial-monogram {
+  font-size: clamp(74px, 11cqw, 138px);
+}
+.career-heading {
+  flex-wrap: nowrap;
+}
+.career-heading h2 {
+  font-size: clamp(18px, 1.72cqw, 26px);
+}
+.project-hero .botty-illustration {
+  width: min(100%, 330px);
+}
+@container (min-width: 950px) {
+  .profile-detail {
+    grid-template-columns: minmax(130px, 14%) minmax(0, 1fr);
+  }
+  .profile-index {
+    @apply sticky top-0 self-start;
+  }
+  .profile-index button {
+    @apply w-full min-h-10 text-sm;
+  }
+  .profile-hero {
+    padding-block: 20px;
+  }
 }

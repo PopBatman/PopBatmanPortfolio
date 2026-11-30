@@ -63,12 +63,84 @@ export function PortfolioMark() {
   );
 }
 
-export function BottyIllustration() {
+export function BottyIllustration({
+  caseStudy = false,
+}: {
+  caseStudy?: boolean;
+}) {
   return (
     <figure className="botty-illustration">
       <svg aria-hidden="true" viewBox="0 0 270 322" className="block w-full">
         <path fill="#FFD600" d="M77 66h186l-56 202H6z" />
-        <g transform="rotate(6 132 148)">
+        {caseStudy && (
+          <g transform="rotate(11 215 171)">
+            <rect
+              x="163"
+              y="47"
+              width="96"
+              height="232"
+              rx="20"
+              fill="#101215"
+              stroke="#7b7d80"
+              strokeWidth="3"
+            />
+            <rect
+              x="169"
+              y="54"
+              width="84"
+              height="216"
+              rx="15"
+              fill="#1c1f21"
+            />
+            <path
+              d="M188 64h38"
+              stroke="#5d6064"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <text
+              x="177"
+              y="95"
+              fill="#f5f5f5"
+              fontFamily="system-ui,sans-serif"
+              fontSize="13"
+              fontWeight="700"
+            >
+              Signaux
+            </text>
+            {[110, 143, 176, 209, 242].map((y) => (
+              <g key={y}>
+                <rect
+                  x="176"
+                  y={y}
+                  width="70"
+                  height="22"
+                  rx="4"
+                  fill="#26292d"
+                />
+                <path
+                  d={`M182 ${y + 8}h19m-19 6h12`}
+                  stroke="#73777b"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={`M222 ${y + 13}l5-5 4 2 6-4`}
+                  stroke="#FFD600"
+                  strokeWidth="1.5"
+                  fill="none"
+                />
+              </g>
+            ))}
+          </g>
+        )}
+        <g
+          transform={
+            caseStudy
+              ? "translate(-28 0) rotate(6 132 148)"
+              : "rotate(6 132 148)"
+          }
+        >
           <rect
             x="51"
             y="7"

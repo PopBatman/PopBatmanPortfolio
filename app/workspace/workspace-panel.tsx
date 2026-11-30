@@ -6,6 +6,7 @@ import {
   widgetIds,
   type WidgetId,
 } from "./widget-registry";
+import { ModuleConsultation } from "./professional-details";
 import type { PanelId } from "./workspace-layout";
 
 const tabMime = "application/x-popbatman-tab";
@@ -235,7 +236,11 @@ export function WorkspacePanel({
               data-widget={id}
               className="panel-content min-h-0 flex-1 overflow-auto overscroll-contain p-4"
             >
-              {active === id && <Content />}
+              {active === id && (
+                <ModuleConsultation module={id}>
+                  <Content />
+                </ModuleConsultation>
+              )}
             </div>
           );
         })

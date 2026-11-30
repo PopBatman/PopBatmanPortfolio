@@ -47,36 +47,57 @@ test("navigates featured technologies, verified experience and the categorized s
   }
   const python = featured.getByRole("button", { name: "Python", exact: true });
   await python.press("Enter");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Python" })).toBeFocused();
-  await expect(dialog.getByText("Usage actuel", { exact: true })).toBeVisible();
-  await dialog
+  const detail = stack.locator(".consultation-detail");
+  await expect(detail.getByRole("heading", { name: "Python" })).toBeFocused();
+  await expect(detail.getByText("Usage actuel", { exact: true })).toBeVisible();
+  await detail
     .getByRole("button", { name: "Gendarmerie nationale" })
     .press("Enter");
   await expect(
-    dialog.getByRole("heading", { name: "Gendarmerie nationale" }),
+    page
+      .locator('[data-widget="experiences"] .consultation-detail')
+      .getByRole("heading", { name: "Gendarmerie nationale" }),
   ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
   await expect(python).toBeFocused();
 
-  const all = stack.getByRole("button", { name: "Toutes les technologies" });
-  await all.press("Enter");
-  await expect(dialog).toHaveAccessibleName("Catalogue des technologies");
-  await expect(dialog.getByRole("heading", { name: "Données" })).toBeVisible();
-  const previous = dialog.getByRole("heading", { name: "Expérience passée" });
-  await expect(previous).toBeVisible();
-  await dialog
-    .getByRole("button", { name: "Playwright", exact: true })
+  await stack
+    .getByRole("button", { name: "Toutes les technologies" })
     .press("Enter");
+  const catalogue = stack.getByRole("list", {
+    name: "Technologies du catalogue",
+  });
+  await expect(catalogue.getByRole("listitem")).toHaveCount(44);
+  await stack
+    .getByRole("combobox", { name: "Catégorie" })
+    .selectOption("quality");
+  await stack
+    .getByRole("combobox", { name: "Statut d’usage" })
+    .selectOption("exploration");
+  const search = stack.getByRole("searchbox");
+  await search.fill("play");
+  const playwright = catalogue.getByRole("button", {
+    name: "Playwright",
+    exact: true,
+  });
+  await expect(catalogue.getByRole("listitem")).toHaveCount(1);
+  await playwright.press("Enter");
   await expect(
-    dialog.getByRole("heading", { name: "Playwright" }),
+    detail.getByRole("heading", { name: "Playwright" }),
   ).toBeFocused();
-  await expect(dialog.getByText("Exploration", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("Niveau d’autonomie")).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
-  await expect(all).toBeFocused();
+  await expect(detail.getByText("Exploration", { exact: true })).toBeVisible();
+  await expect(detail.getByText("Niveau d’autonomie")).toHaveCount(0);
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(search).toHaveValue("play");
+  await expect(stack.getByRole("combobox", { name: "Catégorie" })).toHaveValue(
+    "quality",
+  );
+  await expect(
+    stack.getByRole("combobox", { name: "Statut d’usage" }),
+  ).toHaveValue("exploration");
+  await expect(playwright).toBeFocused();
+  await expect(playwright).toHaveAttribute("data-selected", "true");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("lists expertise and transversal autonomy on a mobile workspace", async ({
@@ -95,23 +116,25 @@ test("lists expertise and transversal autonomy on a mobile workspace", async ({
     name: "Architecture logicielle",
   });
   await architecture.click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Autonome", { exact: true })).toBeVisible();
+  const detail = widget.locator(".consultation-detail");
+  await expect(detail.getByText("Autonome", { exact: true })).toBeVisible();
   await expect(
-    dialog.getByRole("button", { name: "Armée de l’air et de l’espace" }),
+    detail.getByRole("button", { name: "Armée de l’air et de l’espace" }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(detail).toHaveCount(0);
   await expect(architecture).toBeFocused();
 
   await widget
     .getByRole("button", { name: "Compétences transversales" })
     .click();
-  await expect(dialog).toHaveAccessibleName("Compétences transversales");
-  await expect(dialog.getByRole("button")).toHaveCount(18);
-  await dialog.getByRole("button", { name: "OWASP" }).click();
   await expect(
-    dialog.getByText("En développement", { exact: true }),
+    detail.getByRole("heading", { name: "Compétences transversales" }),
+  ).toBeVisible();
+  await expect(detail.getByRole("button")).toHaveCount(18);
+  await detail.getByRole("button", { name: "OWASP" }).click();
+  await expect(
+    detail.getByText("En développement", { exact: true }),
   ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,

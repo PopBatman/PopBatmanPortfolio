@@ -29,6 +29,6 @@ Les surfaces sont pleines et les bordures fines. Les titres utilisent Space Grot
 - Chaque panneau permet d’ajouter, fermer et organiser ses onglets, puis d’agrandir sa surface et de rétablir la composition. Le menu d’organisation offre une alternative au glisser-déposer.
 - Les flèches, Début et Fin déplacent le focus dans la barre d’onglets. Suppr ferme l’onglet. Un module ouvert apparaît une seule fois.
 - Sous 901 px, un panneau regroupe les onglets et la navigation latérale s’ouvre sur demande. La barre d’onglets peut défiler horizontalement et le contenu du panneau verticalement.
-- Les fiches de détail gardent leur dialogue accessible, la fermeture par Échap et le retour du focus. Le diagramme de Botty garde son alternative textuelle.
+- Les fiches s’affichent dans le panneau. À partir de 820 px de largeur de panneau, un module à collection présente liste et fiche côte à côte. Le bouton Retour à la liste restitue les filtres, la position et le focus. Les cartes sont des boutons natifs. Le diagramme de Botty garde son alternative textuelle.
 
-Voir la [revue UX-003B](design/UX-003B.md) et les captures `ux-003b-*` dans `docs/screenshots/`.
+Les cinq originaux et leurs captures de contrôle sont réunis dans la [revue UX-004](design/ux-004/README.md). Voir aussi la [revue UX-003B](design/UX-003B.md) et les captures `ux-003b-*` dans `docs/screenshots/`.

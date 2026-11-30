@@ -83,3 +83,7 @@ Botty est l’unique étude de cas personnelle de la V1 (#35). LeStudio, Workflo
 ## Composition à onglets (UX-002, #47)
 
 La maquette UX-002 remplace la composition flottante. Quatre dispositions projettent les mêmes modules ouverts. Les onglets sont réorganisables et transférables. Mobile affiche un panneau. Zustand conserve les onglets et préférences dans un instantané v2. Les décisions historiques sur la géométrie flottante et le mode présentation décrivent désormais les itérations précédentes.
+
+## Consultation intégrée des contenus (UX-004, #53)
+
+Les modules présentent deux niveaux de lecture, la vue d’ensemble et la fiche. Les liens éditoriaux activent le module correspondant par le workspace existant. Les filtres et la sélection sont conservés pendant la session, et les préférences du workspace restent persistées par Zustand. Les cinq maquettes et les écarts éditoriaux sont documentés dans la [revue de livraison](design/ux-004/README.md).

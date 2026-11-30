@@ -12,7 +12,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ProfessionalDetails } from "./professional-details";
+import { ContentNavigation } from "./content-navigation";
 import {
   homePanel,
   panelIds,
@@ -101,14 +101,14 @@ export function WorkspaceShell() {
     });
   }
 
-  function openShortcut(id: WidgetId) {
+  function openShortcut(id: WidgetId, focusTab = true) {
     const panel = panelFor(id);
     const index = groups.findIndex((group) => group.includes(panel));
     useWorkspaceStore.getState().open(id, panel);
     activate(id, index);
     if (expanded !== null) setExpanded(index);
     setMobileMenu(false);
-    revealTab(id);
+    if (focusTab) revealTab(id);
   }
 
   function setLayout(next: Preset) {
@@ -244,7 +244,7 @@ export function WorkspaceShell() {
             )}
           </aside>
         )}
-        <ProfessionalDetails>
+        <ContentNavigation showModule={(id) => openShortcut(id, false)}>
           <main
             className={`workspace-grid grid min-h-0 min-w-0 flex-1 gap-3 p-2.5 md:p-4 ${expandedPanel === null && desktop ? `layout-${mode}` : ""}`}
             aria-label="Vue d’ensemble du portfolio"
@@ -314,7 +314,7 @@ export function WorkspaceShell() {
               );
             })}
           </main>
-        </ProfessionalDetails>
+        </ContentNavigation>
       </div>
     </div>
   );

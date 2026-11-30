@@ -10,85 +10,100 @@ test("orders all experiences and opens detailed and concise career records", asy
     "true",
   );
   const timeline = page.locator('[data-widget="experiences"]');
-  await expect(
-    timeline.getByRole("button").filter({ hasText: /./ }),
-  ).toHaveText([
+  const career = timeline.getByRole("list", {
+    name: "Expériences professionnelles",
+  });
+  await expect(career.getByRole("button")).toHaveCount(5);
+  for (const [index, title] of [
     "Gendarmerie nationale",
     "Armée de l’air et de l’espace",
     "Elée",
     "VITIS",
     "LeasePlan",
-  ]);
+  ].entries()) {
+    await expect(career.getByRole("button").nth(index)).toHaveAccessibleName(
+      title,
+    );
+  }
 
   const gendarmerie = timeline.getByRole("button", {
     name: "Gendarmerie nationale",
   });
   await gendarmerie.press("Enter");
-  const dialog = page.getByRole("dialog");
+  const detail = timeline.locator(".consultation-detail");
   await expect(
-    dialog.getByRole("heading", { name: "Gendarmerie nationale" }),
+    detail.getByRole("heading", { name: "Gendarmerie nationale" }),
   ).toBeFocused();
   await expect(
-    dialog.getByText("Ingénieur logiciel", { exact: true }),
+    detail.getByText("Ingénieur logiciel", { exact: true }),
   ).toBeVisible();
   await expect(
-    dialog.getByText("2025 – Aujourd’hui", { exact: true }),
+    detail.getByText("2025 – Aujourd’hui", { exact: true }),
   ).toBeVisible();
   await expect(
-    dialog.getByText("Contribution informelle au pilotage technique."),
+    detail.getByText("Contribution informelle au pilotage technique."),
   ).toBeVisible();
   await expect(
-    dialog.getByRole("heading", { name: "Pratiques agentiques" }),
+    detail.getByRole("heading", { name: "Pratiques agentiques" }),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "IA agentique" }).click();
+  await detail.getByRole("button", { name: "IA agentique" }).click();
+  const expertise = page.locator(
+    '[data-widget="expertises"] .consultation-detail',
+  );
   await expect(
-    dialog.getByRole("heading", { name: "IA agentique" }),
+    expertise.getByRole("heading", { name: "IA agentique" }),
   ).toBeFocused();
-  await dialog.getByRole("button", { name: "Fiche précédente" }).click();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await expect(
+    detail.getByRole("heading", { name: "Gendarmerie nationale" }),
+  ).toBeVisible();
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(detail).toHaveCount(0);
   await expect(gendarmerie).toBeFocused();
 
   const army = timeline.getByRole("button", {
     name: "Armée de l’air et de l’espace",
   });
   await army.press("Enter");
-  await expect(dialog).toHaveAccessibleName("Armée de l’air et de l’espace");
   await expect(
-    dialog.getByText("Ingénieur R&D / Officier sous contrat"),
+    detail.getByRole("heading", { name: "Armée de l’air et de l’espace" }),
   ).toBeVisible();
-  await expect(dialog.getByText(/unique développeur/)).toBeVisible();
   await expect(
-    dialog.getByText("Django REST Framework", { exact: true }),
+    detail.getByText("Ingénieur R&D / Officier sous contrat"),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await expect(detail.getByText(/unique développeur/)).toBeVisible();
+  await expect(
+    detail.getByText("Django REST Framework", { exact: true }),
+  ).toBeVisible();
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(detail).toHaveCount(0);
   await expect(army).toBeFocused();
 
   const elee = timeline.getByRole("button", { name: "Elée" });
   await elee.press("Enter");
-  await expect(dialog).toHaveAccessibleName("Elée");
-  await expect(dialog.getByText("2021", { exact: true })).toBeVisible();
+  await expect(detail.getByRole("heading", { name: "Elée" })).toBeVisible();
+  await expect(detail.getByText("2021", { exact: true })).toBeVisible();
   await expect(
-    dialog.getByText(/rôle informel de référent frontend/),
+    detail.getByText(/rôle informel de référent frontend/),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(detail).toHaveCount(0);
   await expect(elee).toBeFocused();
   const vitis = timeline.getByRole("button", { name: "VITIS" });
   await vitis.press("Enter");
-  await expect(dialog).toHaveAccessibleName("VITIS");
-  await expect(dialog.getByText("Alternance puis CDD")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await expect(detail.getByRole("heading", { name: "VITIS" })).toBeVisible();
+  await expect(detail.getByText("Alternance puis CDD")).toBeVisible();
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(detail).toHaveCount(0);
   await expect(vitis).toBeFocused();
   const leaseplan = timeline.getByRole("button", { name: "LeasePlan" });
   await leaseplan.press("Enter");
-  await expect(dialog).toHaveAccessibleName("LeasePlan");
-  await expect(dialog.getByText("Stage puis alternance")).toBeVisible();
-  await expect(dialog.getByText("JHipster", { exact: true })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await expect(
+    detail.getByRole("heading", { name: "LeasePlan" }),
+  ).toBeVisible();
+  await expect(detail.getByText("Stage puis alternance")).toBeVisible();
+  await expect(detail.getByText("JHipster", { exact: true })).toBeVisible();
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(detail).toHaveCount(0);
   await expect(leaseplan).toBeFocused();
 });
 
@@ -110,10 +125,10 @@ test("adds the education and interests widgets on mobile without horizontal over
   await expect(education.getByText("Apprentissage autodidacte")).toBeVisible();
   const degree = education.getByRole("button", { name: "BTS SIO" });
   await degree.click();
-  const dialog = page.getByRole("dialog", { name: "BTS SIO" });
-  await expect(dialog.getByText("IMCP", { exact: true })).toBeVisible();
-  await expect(dialog.getByText("2015 – 2017")).toBeVisible();
-  await page.keyboard.press("Escape");
+  const detail = education.locator(".consultation-detail");
+  await expect(detail.getByText("IMCP", { exact: true })).toBeVisible();
+  await expect(detail.getByText("2015 – 2017")).toBeVisible();
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
   await expect(degree).toBeFocused();
   await add.click();
   await page

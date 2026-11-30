@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("opens Botty’s case, explores the diagram and restores dialog focus", async ({
+test("opens Botty’s case, explores the diagram and keeps the case in its tab", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 950 });
@@ -13,32 +13,37 @@ test("opens Botty’s case, explores the diagram and restores dialog focus", asy
     name: "Consulter l’étude de cas",
   });
   await trigger.press("Enter");
-  const dialog = page.getByRole("dialog");
+  const detail = page.locator('[data-widget="botty"] .consultation-detail');
   await expect(
-    dialog.getByRole("heading", { name: "Botty", exact: true }),
+    detail.getByRole("heading", { name: "Botty", exact: true }),
   ).toBeFocused();
   await expect(
-    dialog.getByText(
+    detail.getByText(
       /Une année de développement sans IA, suivie de six mois avec IA/,
     ),
   ).toBeVisible();
-  await expect(dialog.getByText("Arrêt du produit prévu.")).toBeVisible();
-  await expect(dialog.getByRole("link")).toHaveCount(0);
-  await dialog
+  await expect(detail.getByText("Arrêt du produit prévu.")).toBeVisible();
+  await expect(detail.getByRole("link")).toHaveCount(0);
+  await detail
     .getByRole("button", { name: "Architecture de Botty" })
     .press("Enter");
+  const architecture = page.locator(
+    '[data-widget="architecture"] .consultation-detail',
+  );
   await expect(
-    dialog.getByRole("heading", { name: "Architecture de Botty" }),
+    architecture.getByRole("heading", { name: "Architecture de Botty" }),
   ).toBeFocused();
-  await expect(dialog.getByText(/Schéma de travail à valider/)).toBeVisible();
-  const diagram = dialog.locator(".architecture-flow");
+  await expect(
+    architecture.getByText(/Schéma de travail à valider/),
+  ).toBeVisible();
+  const diagram = architecture.locator(".architecture-flow");
   await expect(diagram.locator(".react-flow__node")).toHaveCount(5);
   await expect(diagram.locator(".react-flow__edge")).toHaveCount(4);
   await diagram
     .locator(".react-flow__node")
     .filter({ hasText: "API Python / Flask" })
     .click();
-  const text = dialog.getByRole("region", {
+  const text = architecture.getByRole("region", {
     name: "Description textuelle du schéma",
   });
   await expect(
@@ -49,12 +54,12 @@ test("opens Botty’s case, explores the diagram and restores dialog focus", asy
   ).toBeVisible();
   await text.getByRole("button", { name: "Traitement Python" }).press("Enter");
   await expect(text.getByText(/effectuer des backtests/)).toBeVisible();
-  await dialog.getByRole("button", { name: "Fiche précédente" }).click();
+  await page.getByRole("tab", { name: "Botty", exact: true }).click();
   await expect(
-    dialog.getByRole("heading", { name: "Botty", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+    detail.getByRole("heading", { name: "Botty", exact: true }),
+  ).toBeVisible();
+  await detail.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(trigger).toBeFocused();
 });
 
@@ -71,25 +76,33 @@ test("navigates from a career technology without changing its historical label",
   await page
     .getByRole("button", { name: "Armée de l’air et de l’espace" })
     .click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toHaveAccessibleName("Armée de l’air et de l’espace");
-  await dialog
+  const career = page.locator(
+    '[data-widget="experiences"] .consultation-detail',
+  );
+  await expect(
+    career.getByRole("heading", { name: "Armée de l’air et de l’espace" }),
+  ).toBeVisible();
+  await career
     .getByRole("button", { name: "React", exact: true })
     .press("Enter");
+  const stack = page.locator('[data-widget="stack"] .consultation-detail');
   await expect(
-    dialog.getByRole("heading", { name: "React.js", exact: true }),
+    stack.getByRole("heading", { name: "React.js", exact: true }),
   ).toBeFocused();
-  await dialog.getByRole("button", { name: "Fiche précédente" }).click();
+  await page.getByRole("tab", { name: "Expériences", exact: true }).click();
   await expect(
-    dialog.getByRole("button", { name: "React", exact: true }),
+    career.getByRole("button", { name: "React", exact: true }),
   ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("dialog.professional-dialog")).toHaveCount(0);
+  await career.getByRole("button", { name: "Retour à la liste" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("tab", { name: "Botty", exact: true }).click();
   await page.getByRole("button", { name: "Consulter l’étude de cas" }).click();
-  await dialog.getByRole("button", { name: "Architecture de Botty" }).click();
+  await page
+    .locator('[data-widget="botty"] .consultation-detail')
+    .getByRole("button", { name: "Architecture de Botty" })
+    .click();
   await expect(
-    dialog.getByRole("region", { name: "Description textuelle du schéma" }),
+    page.getByRole("region", { name: "Description textuelle du schéma" }),
   ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
