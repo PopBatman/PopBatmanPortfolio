@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("filters all approved technologies locally and retains their relations as text", async ({
   page,
+  baseURL,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
@@ -13,7 +14,33 @@ test("filters all approved technologies locally and retains their relations as t
   const gallery = stack.getByRole("list", {
     name: "Technologies du catalogue",
   });
+  await expect(gallery.getByRole("listitem")).toHaveCount(12);
+  const catalogue = stack.getByRole("button", {
+    name: "Voir les 44 technologies",
+  });
+  await catalogue.press("Enter");
+  await expect(
+    stack.getByRole("button", { name: "Revenir à la sélection" }),
+  ).toHaveAttribute("aria-expanded", "true");
   await expect(gallery.getByRole("listitem")).toHaveCount(44);
+  const images = gallery.locator("img");
+  await expect(images).toHaveCount(37);
+  await expect(gallery.locator('[data-mark="fallback"]')).toHaveCount(7);
+  const assetsPath = new URL("assets/technologies/", baseURL).href;
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (img: HTMLImageElement, path) =>
+            img.complete &&
+            img.naturalWidth > 0 &&
+            img.currentSrc.startsWith(path),
+          assetsPath,
+        ),
+      )
+      .toBe(true);
+  }
   const category = stack.getByRole("combobox", { name: "Catégorie" });
   await category.selectOption("featured");
   await expect(gallery.getByRole("heading")).toHaveText([
@@ -30,21 +57,7 @@ test("filters all approved technologies locally and retains their relations as t
     "Claude",
     "n8n",
   ]);
-  const images = gallery.locator("img");
   await expect(images).toHaveCount(10);
-  for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        image.evaluate(
-          (img: HTMLImageElement) =>
-            img.complete &&
-            img.naturalWidth > 0 &&
-            new URL(img.currentSrc).pathname.includes("/assets/technologies/"),
-        ),
-      )
-      .toBe(true);
-  }
   const python = gallery.locator('[data-technology="technology:python"]');
   await expect(
     python.getByText("Usage actuel", { exact: true }),
@@ -66,6 +79,51 @@ test("filters all approved technologies locally and retains their relations as t
     stack.getByText("Aucune technologie ne correspond à ces filtres."),
   ).toBeVisible();
   await expect(stack.getByRole("status")).toHaveText("0 technologies");
+});
+
+test("preserves the Stack catalogue and filters across the four presets and a mobile resize", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  const stack = page.locator('[data-widget="stack"]');
+  const gallery = stack.getByRole("list", {
+    name: "Technologies du catalogue",
+  });
+  const tab = page.getByRole("tab", { name: "Stack technique", exact: true });
+  const search = stack.getByRole("searchbox");
+  await page.getByRole("button", { name: "Solo", exact: true }).click();
+  await tab.click();
+  await expect(gallery.getByRole("listitem")).toHaveCount(44);
+
+  const category = stack.getByRole("combobox", { name: "Catégorie" });
+  const usage = stack.getByRole("combobox", { name: "Usage" });
+  await category.selectOption("quality");
+  await usage.selectOption("exploration");
+  await search.fill("VIT");
+  for (const label of ["2 colonnes", "2 lignes", "4 zones", "Solo"]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await tab.click();
+    await expect(search).toHaveValue("VIT");
+    await expect(category).toHaveValue("quality");
+    await expect(usage).toHaveValue("exploration");
+    await expect(gallery.getByRole("heading")).toHaveText(["Vitest"]);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(gallery.getByRole("heading")).toHaveText(["Vitest"]);
+  await search.clear();
+  await category.selectOption("all");
+  await usage.selectOption("");
+  await expect(gallery.getByRole("listitem")).toHaveCount(12);
+  await stack.getByRole("button", { name: "Voir les 44 technologies" }).click();
+  await expect(gallery.getByRole("listitem")).toHaveCount(44);
+  await stack.getByRole("button", { name: "Revenir à la sélection" }).click();
+  await expect(gallery.getByRole("listitem")).toHaveCount(12);
+  await expect(page.getByRole("tab")).toHaveCount(9);
 });
 
 test("shows expertise, levels and all transversal skills without descriptive controls", async ({

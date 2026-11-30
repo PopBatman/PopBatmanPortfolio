@@ -52,16 +52,19 @@ test("renders five chronological experiences and their approved missions in plac
     await intro.evaluate((element) => element.clientWidth),
   );
   await expect(
-    panel.getByRole("heading", { name: "Missions et contributions" }),
+    experience
+      .first()
+      .getByRole("group", { name: "Missions et contributions" })
+      .getByText("Contribution informelle au pilotage technique."),
   ).toBeVisible();
   await expect(
-    panel.getByText("Contribution informelle au pilotage technique."),
+    experience
+      .nth(1)
+      .getByText("Rédaction des spécifications fonctionnelles et techniques."),
   ).toBeVisible();
   await expect(
-    panel.getByText(
-      "Rédaction des spécifications fonctionnelles et techniques.",
-    ),
-  ).toBeVisible();
+    panel.getByRole("group", { name: "Missions et contributions" }),
+  ).toHaveCount(2);
 });
 
 test("shows the four education entries and lets visitors scroll to every experience at 390px", async ({

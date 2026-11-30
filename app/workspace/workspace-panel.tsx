@@ -1,5 +1,5 @@
 import { Ellipsis, Maximize2, Minimize2, Plus, X } from "lucide-react";
-import { useRef, type DragEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, type DragEvent, type KeyboardEvent } from "react";
 import {
   widgetRegistry,
   isWidgetId,
@@ -47,7 +47,13 @@ export function WorkspacePanel({
   const available = widgetIds.filter((id) => !opened.includes(id));
   const ExpandIcon = expanded ? Minimize2 : Maximize2;
   const scope = useRef<HTMLElement>(null);
-  usePanelMotion(scope, ready, active, tabs.join(","));
+  const tabOrder = tabs.join(",");
+  usePanelMotion(scope, ready, active, tabOrder);
+  useEffect(() => {
+    scope.current
+      ?.querySelector('.tab-frame[data-active="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active, tabOrder]);
 
   function receive(event: DragEvent, before?: WidgetId) {
     if (!event.dataTransfer.types.includes(tabMime)) return;
@@ -69,7 +75,7 @@ export function WorkspacePanel({
       event.preventDefault();
       const next = tabs[target];
       onActivate(next);
-      document.getElementById(tabId(next))?.focus();
+      document.getElementById(tabId(next))?.focus({ preventScroll: true });
     } else if (event.key === "Delete") {
       event.preventDefault();
       onClose(id);
@@ -101,6 +107,12 @@ export function WorkspacePanel({
                 role="presentation"
                 className="tab-frame group flex shrink-0 items-center rounded-t-lg border border-transparent border-b-[3px] data-[active=true]:border-line data-[active=true]:border-b-accent data-[active=true]:bg-selected"
                 data-active={active === id}
+                onFocus={(event) =>
+                  event.currentTarget.scrollIntoView({
+                    block: "nearest",
+                    inline: "nearest",
+                  })
+                }
                 draggable
                 onDragStart={(event) => {
                   event.dataTransfer.effectAllowed = "move";

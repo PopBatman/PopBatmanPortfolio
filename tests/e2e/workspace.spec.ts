@@ -105,3 +105,39 @@ test("collapses to accessible mobile tabs without changing the desktop preset", 
     "true",
   );
 });
+
+test("scrolls the focused and restored Solo tabs into view on narrow desktop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  const solo = page.getByRole("button", { name: "Solo", exact: true });
+  await solo.click();
+  const list = page.getByRole("tablist");
+  const tabs = list.getByRole("tab");
+  await expect(tabs).toHaveCount(9);
+  expect(
+    await list.evaluate((element) => element.scrollWidth > element.clientWidth),
+  ).toBe(true);
+  const first = tabs.first();
+  const last = tabs.last();
+  await first.press("End");
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  expect(await list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(
+    0,
+  );
+  await page.getByRole("button", { name: "4 zones", exact: true }).click();
+  await solo.click();
+  await expect(last).toHaveAttribute("aria-selected", "true");
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await last.press("Home");
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 0.99 });
+  await expect(tabs).toHaveCount(9);
+});

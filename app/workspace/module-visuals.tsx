@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { EntityId } from "../content/professional-content";
+import { technologyMarks } from "./technology-marks";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -41,30 +42,28 @@ export function EditorialImage({
   );
 }
 
-const logos: Partial<Record<EntityId<"technology">, string>> = {
-  "technology:python": "python",
-  "technology:react": "react",
-  "technology:django": "django",
-  "technology:fastapi": "fastapi",
-  "technology:postgresql": "postgresql",
-  "technology:docker": "docker",
-  "technology:gitlab-ci-cd": "gitlab",
-  "technology:github-actions": "githubactions",
-  "technology:claude": "claude",
-  "technology:n8n": "n8n",
-};
-
 export function TechnologyMark({ id }: { id: EntityId<"technology"> }) {
-  const logo = logos[id];
-  return logo ? (
-    <Image
-      src={`${basePath}/assets/technologies/${logo}.svg`}
-      width={44}
-      height={44}
-      alt=""
-      className="technology-mark"
-    />
-  ) : null;
+  const mark = technologyMarks[id];
+  if (!mark) return null;
+  if ("file" in mark) {
+    return (
+      <Image
+        src={`${basePath}/assets/technologies/${mark.file}`}
+        width={44}
+        height={44}
+        alt=""
+        className="technology-mark"
+        data-mark="logo"
+        data-plate={mark.plate}
+      />
+    );
+  }
+  const Icon = "icon" in mark ? mark.icon : null;
+  return (
+    <span className="technology-mark" data-mark="fallback" aria-hidden="true">
+      {Icon ? <Icon /> : "text" in mark && mark.text}
+    </span>
+  );
 }
 
 export function ModuleHeading({

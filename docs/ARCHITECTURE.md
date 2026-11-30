@@ -56,7 +56,9 @@ Police locale et assets optimisés pour éviter les dépendances réseau au runt
 
 Les composants lisent le même catalogue typé. Les relations donnent des références textuelles et des badges. Seuls les contrôles du workspace ouvrent, déplacent et activent les onglets. Les interactions de contenu restent locales au module monté. Stack gère sa recherche, sa catégorie et le statut d’usage. Architecture gère son nœud sélectionné dans React Flow et son équivalent textuel. Le store Zustand et son instantané v2 continuent de porter l’organisation du workspace et les préférences.
 
-Les panneaux sont des conteneurs CSS interrogeables en largeur et en hauteur. Ils proposent une synthèse en espace réduit, une composition enrichie sur un panneau large et un flux vertical sur mobile. Les missions, formations et développements de Botty restent accessibles par défilement interne. Les textes et les images n’ouvrent pas de fiche secondaire.
+Les panneaux sont des conteneurs CSS interrogeables en largeur et en hauteur. Ils proposent une synthèse en espace réduit, une composition enrichie sur un panneau large et un flux vertical sur mobile. Les missions suivent l’expérience correspondante dans la frise. Les formations et développements de Botty restent accessibles par défilement interne. Les textes et les images n’ouvrent pas de fiche secondaire.
+
+Depuis UX-006, Stack affiche par défaut ses douze mises en avant dans un panneau de moins de 500 px de large ou de 475 px de haut. Le même catalogue fournit les résultats des filtres et la vue complète. Les contrôles Stack sont gardés en mémoire dans un contexte dédié, au-dessus des panneaux, pour survivre à leur remontage lors d’un changement de disposition. Le contexte appartient à la session de page. [Revue UX-006](design/ux-006/REVUE.md)
 
 Le dossier `public/assets/editorial/ux-004b/` est servi localement sous le préfixe de l’export. Les planches originales, le manifeste et la [revue graphique](design/ux-004b/REVUE.md) restent dans la documentation.
 
