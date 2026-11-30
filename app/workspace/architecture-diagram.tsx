@@ -41,7 +41,7 @@ export function InteractiveArchitecture({
       className="architecture-editorial"
       aria-label="Architecture interactive"
     >
-      <div className="architecture-flow">
+      <div className="architecture-flow" data-motion="flow">
         <ReactFlow
           nodes={nodes}
           edges={edges}

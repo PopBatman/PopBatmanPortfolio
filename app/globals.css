@@ -834,3 +834,45 @@
     flex-basis: 100%;
   }
 }
+
+/* The desktop rail follows the Flip transition while the grid uses its final width. */
+.workspace-sidebar[data-mobile="false"] {
+  position: relative;
+  border-right-color: transparent;
+}
+.workspace-sidebar[data-mobile="false"]::after {
+  position: absolute;
+  inset-block: 0;
+  right: -1px;
+  width: 1px;
+  background-color: var(--border);
+  transform: translateX(var(--motion-sidebar-edge, 0px));
+  pointer-events: none;
+  content: "";
+}
+.workspace-sidebar[data-mobile="true"][aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.career-timeline::before {
+  transform: scaleY(var(--motion-timeline-progress, 1));
+  transform-origin: top;
+}
+.architecture-flow .react-flow__edges,
+.botty-flow-arrow {
+  opacity: var(--motion-flow-opacity, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-panel,
+  .tab-frame,
+  .sidebar-link,
+  .icon-button,
+  .panel-popover button,
+  .architecture-node-button,
+  .contact-link {
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+}

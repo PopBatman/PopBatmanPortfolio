@@ -67,7 +67,7 @@ export function Experience() {
       <div className="career-layout">
         <header className="career-intro">
           <p className="editorial-eyebrow">Parcours professionnel</p>
-          <h2 className="editorial-title">
+          <h2 className="editorial-title" data-motion="title">
             Expériences professionnelles <span aria-hidden="true">/</span>
           </h2>
           <p className="text-sm text-muted">
@@ -91,13 +91,18 @@ export function Experience() {
           </div>
           <ol
             className="career-timeline"
+            data-motion="timeline"
             aria-label="Chronologie des expériences"
           >
             {experiences.map(({ entity, copy }) => {
               const image = experienceImages[entity.id];
               return (
                 <li key={entity.id}>
-                  <article className="career-entry" data-experience={entity.id}>
+                  <article
+                    className="career-entry"
+                    data-motion="item"
+                    data-experience={entity.id}
+                  >
                     {image && (
                       <figure className="career-illustration">
                         <EditorialImage id={image} />
@@ -182,7 +187,7 @@ export function Education() {
       <header className="academic-banner">
         <div>
           <p className="editorial-eyebrow">Parcours académique</p>
-          <h2 className="editorial-title">
+          <h2 className="editorial-title" data-motion="title">
             <GraduationCap aria-hidden="true" />
             Formations <span aria-hidden="true">/</span>
           </h2>
@@ -192,7 +197,7 @@ export function Education() {
       <ol className="academic-grid" aria-label="Parcours académique">
         {formations.map(({ entity, copy }) => (
           <li key={entity.id}>
-            <article className="academic-card">
+            <article className="academic-card" data-motion="item">
               {entity.institution && (
                 <p className="academic-institution">{entity.institution.fr}</p>
               )}

@@ -91,3 +91,8 @@ Les modules présentent deux niveaux de lecture, la vue d’ensemble et la fiche
 ## Modules autonomes et kit graphique (UX-004B, #55)
 
 Le parcours Master/Detail est retiré. Les modules lisent le catalogue partagé et rendent les relations sous forme de texte. Les commandes du workspace restent la seule navigation entre modules. Chaque panneau adapte la composition à sa taille. Le kit graphique validé est servi sous le préfixe de l’export, avec des illustrations conceptuelles identifiées. Les cinq postes, les quatre formations et les technologies approuvées constituent le périmètre des données. La [revue de livraison](design/ux-004b/REVUE.md) documente la comparaison et la provenance des images.
+
+
+## Mouvement des modules autonomes (UX-005, #57)
+
+GSAP core, Flip et l’intégration React animent les dimensions projetées par le workspace et les révélations visibles. Les durées figurent dans le [système graphique](DESIGN-SYSTEM.md). Les préférences d’accessibilité couvrent le chargement et le changement du réglage en cours de session. La [revue UX-005](design/ux-005/REVUE.md) contient les vidéos, les captures statiques et le coût JavaScript mesuré.

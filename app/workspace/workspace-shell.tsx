@@ -11,7 +11,7 @@ import {
   Grid2X2,
   Sun,
 } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   homePanel,
   panelIds,
@@ -23,6 +23,7 @@ import { tabId, WorkspacePanel } from "./workspace-panel";
 import { widgetRegistry, type WidgetId } from "./widget-registry";
 import { EditorialImage, PortfolioMark } from "./module-visuals";
 import { useWorkspaceStore } from "./workspace-store";
+import { useWorkspaceMotion } from "./workspace-motion";
 
 const layoutOptions = [
   ["solo", "Solo", PanelsTopLeft],
@@ -71,6 +72,15 @@ export function WorkspaceShell() {
   const groups: readonly (readonly PanelId[])[] = presets[mode];
   const opened = panels.flat();
   const expandedPanel = expanded !== null && groups[expanded] ? expanded : null;
+  const scope = useRef<HTMLDivElement>(null);
+  const captureLayout = useWorkspaceMotion(scope, {
+    ready,
+    mode,
+    expandedPanel,
+    desktop,
+    sidebarCollapsed: preferences.sidebarCollapsed,
+    mobileMenu,
+  });
 
   useEffect(() => {
     if (!useWorkspaceStore.persist.hasHydrated())
@@ -103,6 +113,7 @@ export function WorkspaceShell() {
   function openShortcut(id: WidgetId) {
     const panel = panelFor(id);
     const index = groups.findIndex((group) => group.includes(panel));
+    if (expanded !== null && expandedPanel !== index) captureLayout("layout");
     useWorkspaceStore.getState().open(id, panel);
     activate(id, index);
     if (expanded !== null) setExpanded(index);
@@ -111,12 +122,14 @@ export function WorkspaceShell() {
   }
 
   function setLayout(next: Preset) {
+    if (next !== preset || expandedPanel !== null) captureLayout("layout");
     setExpanded(null);
     useWorkspaceStore.getState().setPreset(next);
   }
 
   return (
     <div
+      ref={scope}
       className="workspace flex h-dvh min-w-0 flex-col overflow-hidden bg-workspace text-ink"
       data-theme={preferences.theme}
       data-ready={ready}
@@ -178,76 +191,76 @@ export function WorkspaceShell() {
         </div>
       </header>
       <div className="relative flex min-h-0 flex-1">
-        {(desktop || mobileMenu) && (
-          <aside
-            className={`workspace-sidebar flex shrink-0 flex-col border-r border-line bg-workspace p-2.5 ${desktop ? (preferences.sidebarCollapsed ? "w-14" : "w-[190px] xl:w-[220px]") : "absolute inset-y-0 left-0 z-30 w-[200px] shadow-xl"}`}
+        <aside
+          data-mobile={!desktop}
+          inert={!desktop && !mobileMenu}
+          aria-hidden={!desktop && !mobileMenu ? true : undefined}
+          className={`workspace-sidebar flex shrink-0 flex-col border-r border-line bg-workspace p-2.5 ${desktop ? (preferences.sidebarCollapsed ? "w-14" : "w-[190px] xl:w-[220px]") : "absolute inset-y-0 left-0 z-30 w-[200px] shadow-xl"}`}
+        >
+          <nav
+            className="flex flex-col gap-1 overflow-auto"
+            aria-label="Modules du portfolio"
           >
-            <nav
-              className="flex flex-col gap-1 overflow-auto"
-              aria-label="Modules du portfolio"
-            >
-              {shortcutGroups.map((group) => (
-                <div key={group[0]} className="sidebar-group">
-                  {group.map((id) => {
-                    const { title, Icon } = widgetRegistry[id];
-                    return (
-                      <button
-                        type="button"
-                        key={id}
-                        aria-label={`Ouvrir : ${title}`}
-                        aria-current={
-                          selectedShortcut === id ? "true" : undefined
-                        }
-                        title={title}
-                        className="sidebar-link"
-                        onClick={() => openShortcut(id)}
-                      >
-                        <Icon
-                          size={20}
-                          className="shrink-0"
-                          aria-hidden="true"
-                        />
-                        {(!desktop || !preferences.sidebarCollapsed) && (
-                          <span>{title}</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </nav>
-            {desktop && !preferences.sidebarCollapsed && (
-              <div className="sidebar-scene" aria-hidden="true">
-                <EditorialImage id="montagne-sidebar" />
+            {shortcutGroups.map((group) => (
+              <div key={group[0]} className="sidebar-group">
+                {group.map((id) => {
+                  const { title, Icon } = widgetRegistry[id];
+                  return (
+                    <button
+                      type="button"
+                      key={id}
+                      aria-label={`Ouvrir : ${title}`}
+                      aria-current={
+                        selectedShortcut === id ? "true" : undefined
+                      }
+                      title={title}
+                      className="sidebar-link"
+                      onClick={() => openShortcut(id)}
+                    >
+                      <Icon size={20} className="shrink-0" aria-hidden="true" />
+                      {(!desktop || !preferences.sidebarCollapsed) && (
+                        <span>{title}</span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-            )}
-            {desktop && (
-              <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
-                {!preferences.sidebarCollapsed && (
-                  <p className="px-2 font-['IBM_Plex_Mono'] text-xs text-muted">
-                    Portfolio V1
-                  </p>
+            ))}
+          </nav>
+          {desktop && !preferences.sidebarCollapsed && (
+            <div className="sidebar-scene" aria-hidden="true">
+              <EditorialImage id="montagne-sidebar" />
+            </div>
+          )}
+          {desktop && (
+            <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
+              {!preferences.sidebarCollapsed && (
+                <p className="px-2 font-['IBM_Plex_Mono'] text-xs text-muted">
+                  Portfolio V1
+                </p>
+              )}
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={
+                  preferences.sidebarCollapsed
+                    ? "Déployer la barre latérale"
+                    : "Réduire la barre latérale"
+                }
+                onClick={() => {
+                  captureLayout("sidebar");
+                  useWorkspaceStore.getState().toggleSidebar();
+                }}
+              >
+                {preferences.sidebarCollapsed ? (
+                  <PanelLeftOpen size={18} aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose size={18} aria-hidden="true" />
                 )}
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={
-                    preferences.sidebarCollapsed
-                      ? "Déployer la barre latérale"
-                      : "Réduire la barre latérale"
-                  }
-                  onClick={useWorkspaceStore.getState().toggleSidebar}
-                >
-                  {preferences.sidebarCollapsed ? (
-                    <PanelLeftOpen size={18} aria-hidden="true" />
-                  ) : (
-                    <PanelLeftClose size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            )}
-          </aside>
-        )}
+              </button>
+            </div>
+          )}
+        </aside>
         <main
           className={`workspace-grid grid min-h-0 min-w-0 flex-1 gap-3 p-2.5 md:p-4 ${expandedPanel === null && desktop ? `layout-${mode}` : ""}`}
           aria-label="Vue d’ensemble du portfolio"
@@ -261,6 +274,7 @@ export function WorkspaceShell() {
               <WorkspacePanel
                 key={keyFor(index)}
                 index={index}
+                ready={ready}
                 tabs={tabs}
                 active={selected}
                 opened={opened}
@@ -286,10 +300,13 @@ export function WorkspaceShell() {
                       document.getElementById(`add-module-${index}`)?.focus(),
                     );
                 }}
-                onExpand={() =>
-                  setExpanded(expandedPanel === index ? null : index)
-                }
+                onExpand={() => {
+                  captureLayout("layout");
+                  setExpanded(expandedPanel === index ? null : index);
+                }}
                 onMove={(id, before, destination = index as PanelId) => {
+                  if (expanded !== null && expandedPanel !== destination)
+                    captureLayout("layout");
                   useWorkspaceStore
                     .getState()
                     .move(

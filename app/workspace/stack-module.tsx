@@ -76,7 +76,7 @@ export function Stack() {
         <EditorialImage id="stack-clavier" />
         <div>
           <p className="editorial-eyebrow">Stack technique</p>
-          <h2 className="editorial-title">
+          <h2 className="editorial-title" data-motion="title">
             Technologies <span aria-hidden="true">&amp;</span>
             <span className="sr-only">et</span> outils
           </h2>
@@ -140,6 +140,7 @@ export function Stack() {
             key={entity.id}
             data-technology={entity.id}
             className="technology-tile"
+            data-motion="item"
           >
             <TechnologyMark id={entity.id} />
             <div className="min-w-0">

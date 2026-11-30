@@ -32,7 +32,11 @@ const diagram =
 
 function ConceptualFlow({ diagram }: { diagram: ArchitectureDiagram }) {
   return (
-    <ol className="botty-flow" aria-label="Schéma conceptuel de Botty">
+    <ol
+      className="botty-flow"
+      data-motion="flow"
+      aria-label="Schéma conceptuel de Botty"
+    >
       {diagram.nodes.map(({ id, label }) => {
         const outgoing = diagram.connections.find(({ from }) => from === id);
         const Arrow = outgoing?.bidirectional ? ArrowLeftRight : ArrowRight;
@@ -72,7 +76,7 @@ export function Botty() {
             <BarChart3 size={18} aria-hidden="true" />
             Étude de cas
           </p>
-          <h2 className="editorial-title">
+          <h2 className="editorial-title" data-motion="title">
             {project.copy.title} <span aria-hidden="true">{"//"}</span>
           </h2>
           <p className="botty-subtitle">Application d’analyse de marché</p>
@@ -93,7 +97,7 @@ export function Botty() {
         </div>
       </header>
       <div className="botty-content">
-        <section className="editorial-card">
+        <section className="editorial-card" data-motion="item">
           <h3>
             <BriefcaseBusiness size={18} aria-hidden="true" />
             Le projet
@@ -103,7 +107,10 @@ export function Botty() {
           ))}
         </section>
         {diagram && (
-          <section className="editorial-card botty-architecture">
+          <section
+            className="editorial-card botty-architecture"
+            data-motion="item"
+          >
             <h3>
               <Network size={18} aria-hidden="true" />
               Architecture
@@ -126,7 +133,7 @@ export function Botty() {
           </section>
         )}
         {project.copy.sections?.map(({ title, items }) => (
-          <section key={title} className="editorial-card">
+          <section key={title} className="editorial-card" data-motion="item">
             <h3>{title}</h3>
             <ul className="editorial-bullets">
               {items.map((item) => (
