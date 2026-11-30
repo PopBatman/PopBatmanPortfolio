@@ -293,11 +293,14 @@
   @apply min-w-0 order-first;
   padding: clamp(14px, 2.4cqw, 32px);
 }
-.profile-copy h1 {
-  max-width: 12ch;
-}
 .profile-positioning {
-  @apply my-3 max-w-[44ch] text-sm leading-snug font-semibold;
+  @apply mt-3 max-w-[44ch] text-sm leading-snug font-semibold;
+}
+.profile-summary {
+  @apply grid gap-2 px-4 pb-4 text-sm leading-snug text-muted;
+}
+.profile-summary p {
+  max-width: 72ch;
 }
 .profile-scene,
 .botty-illustration,
@@ -329,33 +332,28 @@
 .profile-facts {
   @apply flex flex-wrap content-center items-center gap-2 px-4 py-3 text-xs;
 }
-.profile-facts li,
-.profile-chips li {
+.profile-facts li {
   @apply flex min-w-0 items-center gap-1.5;
 }
 .profile-facts svg,
-.profile-chips svg,
 .botty-highlights svg {
   @apply shrink-0 text-accent-ink;
 }
-.profile-chips {
-  @apply flex flex-wrap gap-1.5 border-t border-line px-4 py-3;
-}
-.profile-chips li {
-  @apply rounded-md border border-line bg-panel px-2 py-1.5 text-xs font-semibold;
-}
 .profile-editorial {
-  @apply mt-3;
+  @apply mt-3 items-start;
+  grid-template-columns: minmax(0, 1fr);
 }
-.profile-expertise {
+.expertise-pillars {
   @apply grid gap-3;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
 }
-.profile-expertise li {
-  @apply border-l border-line pl-3;
+.expertise-pillars .editorial-card {
+  @apply p-3;
 }
-.profile-expertise p {
-  @apply mt-1 text-sm text-muted;
+.expertise-pillars .editorial-card > p {
+  @apply mt-1 leading-snug;
+}
+.expertise-additional {
+  @apply mt-3 grid gap-4;
 }
 
 .career-intro {
@@ -404,6 +402,9 @@
 }
 .career-description {
   @apply mt-1 text-[12px] leading-snug text-muted;
+}
+.career-narrative {
+  @apply grid gap-2 border-t border-line px-3 py-2.5 text-sm text-muted;
 }
 .career-illustration {
   @apply relative min-w-0;
@@ -562,6 +563,12 @@
 .botty-subtitle {
   @apply mt-2 max-w-[23ch] text-sm leading-snug font-medium;
 }
+.botty-summary {
+  @apply mt-2 grid max-w-[46ch] gap-1 text-xs leading-snug text-muted;
+}
+.botty-summary li:first-child {
+  @apply font-semibold text-ink;
+}
 .botty-illustration {
   aspect-ratio: 3 / 2;
 }
@@ -581,7 +588,7 @@
   @apply flex items-center gap-1.5;
 }
 .botty-content {
-  @apply mt-3 grid gap-3;
+  @apply mt-3 grid items-start gap-3;
 }
 .botty-flow {
   @apply mt-3 grid grid-cols-1 gap-2 text-xs;
@@ -650,7 +657,8 @@
     @apply flex items-center justify-end;
     grid-area: 1 / 2;
   }
-  .career-missions {
+  .career-missions,
+  .career-narrative {
     grid-column: 1 / -1;
   }
   .career-illustration img {
@@ -687,9 +695,9 @@
   .botty-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .botty-architecture {
-    grid-column: 2;
-    grid-row: 2;
+  .expertise-pillars,
+  .expertise-additional {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .botty-flow {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -720,8 +728,11 @@
     grid-column: 1;
     padding-inline: clamp(14px, 2.4cqw, 32px);
   }
-  .profile-chips {
+  .profile-summary {
+    @apply border-t border-line py-3;
     grid-column: 1 / -1;
+    grid-row: 3;
+    padding-inline: clamp(14px, 2.4cqw, 32px);
   }
   .botty-hero {
     grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
@@ -785,6 +796,35 @@
   .profile-facts {
     @apply flex-col items-start justify-center gap-3 px-2.5;
     grid-column: 3;
+    grid-row: 1;
+  }
+  .profile-summary {
+    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container editorial (min-width: 600px) and (min-height: 520px) {
+  .profile-summary {
+    display: none;
+  }
+}
+@container editorial (height < 520px) {
+  :is(.layout-four, .layout-rows, .layout-columns) .editorial-extension {
+    display: none;
+  }
+}
+@container editorial (min-width: 450px) and (height < 520px) {
+  .expertise-pillars {
+    @apply gap-2;
+  }
+  .expertise-pillars .editorial-card {
+    @apply px-3 py-2.5;
+  }
+  .expertise-pillars h3 {
+    @apply text-sm leading-snug;
+  }
+  .expertise-pillars .editorial-card > p {
+    @apply text-xs;
   }
 }
 @container editorial (min-width: 500px) and (min-height: 475px) {
@@ -863,6 +903,7 @@
     display: none;
   }
   .career-entry-copy,
+  .career-narrative,
   .career-missions {
     @apply px-4;
   }
@@ -877,6 +918,9 @@
   }
   .profile-editorial {
     grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
+  }
+  .expertise-pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .profile-hero {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.28fr) minmax(

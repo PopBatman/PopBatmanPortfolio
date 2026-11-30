@@ -23,6 +23,11 @@ export const bottyContent: readonly Entity[] = [
       fr: {
         status: "approved",
         title: "Botty",
+        subtitle: "Application d’analyse de marché",
+        summary: [
+          "Livraison d’un produit complet en production, avec CI/CD et configuration du serveur.",
+          "Arrêt du produit prévu.",
+        ],
         paragraphs: [
           "Créé en 2025, Botty visait à générer des signaux d’achat et de vente de qualité. Le produit a été développé en solo et était opérationnel et accessible au public au moment de l’atelier éditorial.",
         ],
@@ -31,7 +36,6 @@ export const bottyContent: readonly Entity[] = [
             title: "Développement et mise en production",
             items: [
               "Une année de développement sans IA, suivie de six mois avec IA.",
-              "Livraison d’un produit complet en production, avec CI/CD et configuration du serveur.",
               "Principale difficulté : le développement agentique sans méthode structurée.",
             ],
           },
@@ -39,7 +43,6 @@ export const bottyContent: readonly Entity[] = [
             title: "Décisions et suite",
             items: [
               "Commercialisation abandonnée, la valeur ajoutée ayant été jugée insuffisante.",
-              "Arrêt du produit prévu.",
             ],
           },
         ],

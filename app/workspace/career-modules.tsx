@@ -78,7 +78,7 @@ function ExperienceMissions({
   );
   return (
     <div
-      className="career-missions"
+      className="career-missions editorial-extension"
       role="group"
       aria-label="Missions et contributions"
     >
@@ -140,6 +140,7 @@ export function Experience() {
           >
             {experiences.map(({ entity, copy }) => {
               const image = experienceImages[entity.id];
+              const [lead, ...details] = copy.paragraphs ?? [];
               return (
                 <li key={entity.id}>
                   <article
@@ -170,13 +171,18 @@ export function Experience() {
                           </span>
                         )}
                       </p>
-                      {copy.paragraphs?.map((text) => (
-                        <p key={text} className="career-description">
-                          {text}
-                        </p>
-                      ))}
+                      {lead && <p className="career-description">{lead}</p>}
                       <ExperienceTechnologies experience={entity} />
                     </div>
+                    {details.length > 0 && (
+                      <div className="career-narrative editorial-extension">
+                        {details.map((text) => (
+                          <p key={text} className="max-w-[72ch]">
+                            {text}
+                          </p>
+                        ))}
+                      </div>
+                    )}
                     {copy.sections?.length ? (
                       <ExperienceMissions
                         experience={entity}

@@ -79,7 +79,12 @@ export function Botty() {
           <h2 className="editorial-title" data-motion="title">
             {project.copy.title} <span aria-hidden="true">{"//"}</span>
           </h2>
-          <p className="botty-subtitle">Application d’analyse de marché</p>
+          <p className="botty-subtitle">{project.copy.subtitle}</p>
+          <ul className="botty-summary" aria-label="Réalisation et statut">
+            {project.copy.summary?.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
           <ul className="botty-highlights" aria-label="Fonctions présentées">
             <li>
               <Target size={16} aria-hidden="true" />
@@ -105,12 +110,19 @@ export function Botty() {
           {project.copy.paragraphs?.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {project.copy.sections?.map(({ title, items }) => (
+            <section key={title} className="mt-4 border-t border-line pt-3">
+              <h4 className="text-sm">{title}</h4>
+              <ul className="editorial-bullets">
+                {items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </section>
         {diagram && (
-          <section
-            className="editorial-card botty-architecture"
-            data-motion="item"
-          >
+          <section className="editorial-card" data-motion="item">
             <h3>
               <Network size={18} aria-hidden="true" />
               Architecture
@@ -132,16 +144,6 @@ export function Botty() {
             </ul>
           </section>
         )}
-        {project.copy.sections?.map(({ title, items }) => (
-          <section key={title} className="editorial-card" data-motion="item">
-            <h3>{title}</h3>
-            <ul className="editorial-bullets">
-              {items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
       </div>
     </section>
   );

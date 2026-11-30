@@ -15,9 +15,17 @@ const experience: Entity<"experience">[] = [
         status: "approved",
         title: "Gendarmerie nationale",
         paragraphs: [
-          "Développement d’une application de gestion de données de masse en React.js et Python.",
+          "Développement d'une application de gestion de données de masse dans un environnement institutionnel exigeant.",
+          "Au-delà du développement FullStack, je participe aux choix d'architecture, à la conception des chaînes CI/CD et à l'industrialisation des processus de développement.",
+          "Je contribue également à l'introduction des pratiques agentiques au sein de l'équipe, avec une démarche de recherche et d'expérimentation autour du développement assisté par intelligence artificielle.",
         ],
         sections: [
+          {
+            title: "Domaines d'intervention",
+            items: [
+              "développement logiciel, architecture, industrialisation, IA agentique et accompagnement technique.",
+            ],
+          },
           {
             title: "Architecture et CI/CD",
             items: [
@@ -69,9 +77,17 @@ const experience: Entity<"experience">[] = [
         status: "approved",
         title: "Armée de l’air et de l’espace",
         paragraphs: [
-          "Conception complète d’une application à partir de zéro en tant qu’unique développeur.",
+          "Conception et réalisation d'une application métier en partant d'un besoin utilisateur, en tant qu'unique développeur du projet.",
+          "Cette expérience m'a permis d'intervenir sur l'ensemble du cycle projet : recueil des besoins, rédaction des spécifications, conception de l'architecture, développement, industrialisation et mise en production.",
+          "Elle a constitué une étape déterminante dans mon évolution vers le pilotage technique et la prise de responsabilités sur un projet logiciel.",
         ],
         sections: [
+          {
+            title: "Domaines d'intervention",
+            items: [
+              "pilotage opérationnel, architecture, développement FullStack et DevOps.",
+            ],
+          },
           {
             title: "Besoins et pilotage",
             items: [
@@ -83,6 +99,7 @@ const experience: Entity<"experience">[] = [
           {
             title: "Architecture et mise en production",
             items: [
+              "Conception complète de l’application à partir de zéro.",
               "Conception et évolution de l’architecture.",
               "Conception de la chaîne CI/CD et mise en production.",
             ],
@@ -108,7 +125,8 @@ const experience: Entity<"experience">[] = [
         status: "approved",
         title: "Elée",
         paragraphs: [
-          "Développement d’un SaaS de calcul des licences pour TPE et PME au sein d’une équipe de quatre personnes. Intégration dans une architecture existante et rôle informel de référent frontend.",
+          "Participation au développement d'une solution SaaS dédiée au calcul des licences logicielles pour les TPE et PME.",
+          "Intégré à une équipe de quatre personnes, j'ai contribué à l'évolution d'une architecture existante et assuré un rôle informel de référent sur les problématiques frontend.",
         ],
       },
     },
@@ -127,8 +145,10 @@ const experience: Entity<"experience">[] = [
         status: "approved",
         title: "VITIS",
         paragraphs: [
-          "Maintenance du site web dans le secteur des télécommunications, en équipe de deux personnes et en collaboration avec le marketing.",
+          "Maintenance et développement du site web dans le secteur des télécommunications.",
+          "Une expérience qui m'a permis de confronter les besoins techniques aux enjeux marketing, en collaborant directement avec les équipes métier.",
         ],
+        sections: [{ title: "Équipe", items: ["Équipe de deux personnes."] }],
       },
     },
     related: [profile],
@@ -145,7 +165,10 @@ const experience: Entity<"experience">[] = [
       fr: {
         status: "approved",
         title: "LeasePlan",
-        paragraphs: ["Développement applicatif."],
+        paragraphs: [
+          "Première expérience professionnelle dans le développement applicatif, en stage puis en alternance.",
+          "Découverte du développement en entreprise et des architectures applicatives autour de Java, Spring et AngularJS.",
+        ],
       },
     },
     related: [profile],

@@ -67,6 +67,8 @@ export type EntityId<K extends EntityKind = EntityKind> = `${K}:${string}`;
 type Copy = {
   status: Status;
   title: string;
+  subtitle?: string;
+  summary?: readonly string[];
   paragraphs?: string[];
   sections?: { title: string; items: string[] }[];
 };
@@ -94,8 +96,19 @@ export const profile: Entity<"profile"> = {
   copy: {
     fr: {
       status: "approved",
-      title: "Développeur polyvalent",
-      paragraphs: ["Concevoir, développer, industrialiser."],
+      title: "Ingénieur logiciel",
+      subtitle: "Architecture logicielle · Pilotage technique · IA agentique",
+      summary: [
+        "Je conçois et développe des solutions logicielles en intervenant sur l'ensemble du cycle projet, du recueil des besoins à la mise en production.",
+        "Aujourd'hui, je m'intéresse particulièrement à l'industrialisation du développement et à l'intégration de l'IA dans les méthodes de travail des équipes techniques.",
+      ],
+      paragraphs: [
+        "Mon parcours m'a progressivement amené du développement web vers la conception d'architectures logicielles, le pilotage technique et l'industrialisation des applications.",
+        "Mes expériences dans le secteur privé, au sein de l'Armée de l'air et de l'espace, puis de la Gendarmerie nationale, m'ont permis d'aborder le développement sous différentes perspectives : produit, métier, architecture et mise en production.",
+        "J'apprécie particulièrement les projets qui nécessitent de partir d'un besoin concret, de définir une solution technique et d'en maîtriser les différentes étapes de réalisation.",
+        "Aujourd'hui, je cherche à faire évoluer mon métier en intégrant les pratiques agentiques dans le cycle de développement logiciel. Mon objectif n'est pas simplement d'utiliser l'intelligence artificielle pour produire du code, mais de construire des méthodes de travail plus structurées, reproductibles et contrôlées.",
+        "Je souhaite poursuivre mon évolution vers des responsabilités associant expertise technique, architecture logicielle, pilotage de projet et innovation.",
+      ],
     },
   },
   related: [
@@ -247,6 +260,9 @@ export function validateContent(catalog: ContentCatalog): string[] {
       if (!copy) continue;
       if (
         !copy.title.trim() ||
+        copy.subtitle?.trim() === "" ||
+        copy.summary?.length === 0 ||
+        copy.summary?.some((paragraph) => !paragraph.trim()) ||
         copy.paragraphs?.some((paragraph) => !paragraph.trim()) ||
         copy.sections?.some(
           ({ title, items }) =>

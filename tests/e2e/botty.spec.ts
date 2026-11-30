@@ -26,6 +26,17 @@ test("presents the Botty case directly with conceptual imagery and the approved 
   ).toBeVisible();
   await expect(
     botty
+      .getByRole("list", { name: "Réalisation et statut" })
+      .getByRole("listitem"),
+  ).toHaveText([
+    "Livraison d’un produit complet en production, avec CI/CD et configuration du serveur.",
+    "Arrêt du produit prévu.",
+  ]);
+  await expect(
+    botty.getByText(/au moment de l’atelier éditorial/),
+  ).toBeVisible();
+  await expect(
+    botty
       .getByRole("list", { name: "Schéma conceptuel de Botty" })
       .getByRole("listitem"),
   ).toHaveText([

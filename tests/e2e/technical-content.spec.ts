@@ -129,7 +129,7 @@ test("preserves the Stack catalogue and filters across the four presets and a mo
 test("shows expertise, levels and all transversal skills without descriptive controls", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page.goto("./");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
@@ -137,10 +137,31 @@ test("shows expertise, levels and all transversal skills without descriptive con
   );
   await page.getByRole("tab", { name: "Expertises", exact: true }).click();
   const expertise = page.locator('[data-widget="expertises"]');
+  const pillars = expertise.getByRole("list", { name: "Piliers éditoriaux" });
+  await expect(pillars.getByRole("heading", { level: 3 })).toHaveText([
+    "Pilotage technique",
+    "Architecture logicielle",
+    "Développement FullStack",
+    "Industrialisation & DevOps",
+    "IA & développement agentique",
+    "Qualité logicielle",
+  ]);
+  for (const pillar of await pillars.getByRole("listitem").all()) {
+    await expect(pillar).toBeInViewport({ ratio: 0.98 });
+  }
+  await expect(
+    pillars.getByRole("list", { name: "Références du catalogue" }),
+  ).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("tab", { name: "Expertises", exact: true }).click();
   await expect(
     expertise
-      .getByRole("heading", { level: 3 })
-      .filter({ hasNotText: "Compétences transversales" }),
+      .getByRole("region", { name: "Expertises complémentaires" })
+      .getByRole("heading", { level: 4 }),
+  ).toHaveText(["Data Engineering", "Sécurité applicative"]);
+  await expect(
+    expertise.getByRole("list", { name: "Références du catalogue" }),
   ).toHaveCount(8);
   await expect(
     expertise.getByText(
