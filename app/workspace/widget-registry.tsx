@@ -1,4 +1,16 @@
-import { BarChart3, Circle, GitFork, Mail } from "lucide-react";
+import {
+  BarChart3,
+  BriefcaseBusiness,
+  Circle,
+  GitFork,
+  GraduationCap,
+  Heart,
+  Layers,
+  Mail,
+  Smartphone,
+  ArrowDown,
+  ArrowDownUp,
+} from "lucide-react";
 import {
   AVAILABILITY_ID,
   PROFILE_ID,
@@ -20,6 +32,7 @@ import {
   technologyCategories,
 } from "../content/technical-classification";
 import { BOTTY_ID, BOTTY_ARCHITECTURE_ID } from "../content/botty-content";
+import { EditorialMark, TechnologyMark } from "./module-visuals";
 import { DetailsButton } from "./professional-details";
 import type { ComponentType } from "react";
 
@@ -31,6 +44,15 @@ function Presentation() {
     .map(({ copy }) => copy.title);
   return (
     <div className="profile">
+      <div
+        aria-hidden="true"
+        className="editorial-monogram grid min-h-36 place-items-center rounded-xl border border-line bg-raised"
+      >
+        <span>
+          {profile.initials}
+          <i>.</i>
+        </span>
+      </div>
       <div className="profile-copy">
         <h1>
           {copy.title} <span aria-hidden="true">/</span>
@@ -105,21 +127,44 @@ function Experience() {
   );
   return (
     <>
-      <h2 className="module-heading">Expériences professionnelles</h2>
+      <h2 className="module-heading flex items-center gap-3">
+        <BriefcaseBusiness
+          size={23}
+          className="shrink-0 text-accent-ink"
+          aria-hidden="true"
+        />
+        Expériences professionnelles
+      </h2>
       <ol className="timeline career-list">
         {entries.map(({ entity, copy }) => (
-          <li key={entity.id}>
-            <strong>
-              <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
-            </strong>
-            <p>
-              {entity.role.fr} · {formatYears(entity.period, "fr")}
-            </p>
-            {entity.technologies.length > 0 && (
-              <p className="timeline-technologies">
-                {entity.technologies.join(" · ")}
-              </p>
-            )}
+          <li key={entity.id} className="relative flex items-start gap-3">
+            <EditorialMark icon={BriefcaseBusiness} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-2">
+                <strong>
+                  <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
+                </strong>
+                <span className="rounded-full border border-line bg-panel px-2 py-0.5 text-[11px] text-muted">
+                  {formatYears(entity.period, "fr")}
+                </span>
+              </div>
+              <p>{entity.role.fr}</p>
+              {entity.technologies.length > 0 && (
+                <div
+                  className="mt-1 flex flex-wrap gap-1"
+                  aria-label="Technologies"
+                >
+                  {entity.technologies.map((label) => (
+                    <span
+                      key={label}
+                      className="rounded-full border border-line bg-panel px-2 py-0.5 text-[10px] text-muted"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </li>
         ))}
       </ol>
@@ -131,15 +176,18 @@ function Education() {
   return (
     <ul className="timeline">
       {publishedEntries("education", "fr").map(({ entity, copy }) => (
-        <li key={entity.id}>
-          <strong>
-            <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
-          </strong>
-          {entity.period && (
-            <p>
-              {entity.institution?.fr} · {formatYears(entity.period, "fr")}
-            </p>
-          )}
+        <li key={entity.id} className="flex items-start gap-3">
+          <EditorialMark icon={GraduationCap} />
+          <div>
+            <strong>
+              <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
+            </strong>
+            {entity.period && (
+              <p>
+                {entity.institution?.fr} · {formatYears(entity.period, "fr")}
+              </p>
+            )}
+          </div>
         </li>
       ))}
     </ul>
@@ -150,7 +198,10 @@ function Interests() {
   return (
     <ul className="stack">
       {publishedEntries("interest", "fr").map(({ entity, copy }) => (
-        <li key={entity.id}>{copy.title}</li>
+        <li key={entity.id} className="flex items-center gap-2">
+          <Heart size={13} className="text-accent-ink" aria-hidden="true" />
+          {copy.title}
+        </li>
       ))}
     </ul>
   );
@@ -159,14 +210,21 @@ function Interests() {
 function Stack() {
   return (
     <>
-      <h2 className="module-heading">Stack technique</h2>
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-1">
+        <h2 className="module-heading m-0 flex items-center gap-3">
+          <Layers size={24} className="text-accent-ink" aria-hidden="true" />
+          Stack technique
+        </h2>
+        <DetailsButton id={STACK_ID}>Toutes les technologies</DetailsButton>
+      </header>
       <ul className="stack technology-grid" aria-label="Technologies à la une">
         {featuredTechnologyIds.map((id) => {
           const detail = getPublishedDetail(id, "fr");
           return (
             detail && (
-              <li key={id}>
-                <div>
+              <li key={id} className="gap-2">
+                <TechnologyMark id={id} />
+                <div className="min-w-0">
                   <DetailsButton id={id}>{detail.copy.title}</DetailsButton>
                   {detail.entity.kind === "technology" && (
                     <p className="text-xs text-muted">
@@ -179,7 +237,6 @@ function Stack() {
           );
         })}
       </ul>
-      <DetailsButton id={STACK_ID}>Toutes les technologies</DetailsButton>
     </>
   );
 }
@@ -205,11 +262,15 @@ function Expertise() {
 function Botty() {
   const project = getPublishedDetail(BOTTY_ID, "fr");
   const architecture = getPublishedDetail(BOTTY_ARCHITECTURE_ID, "fr");
+  const diagram =
+    architecture?.entity.kind === "architecture"
+      ? architecture.entity.diagram
+      : undefined;
   if (!project) return null;
   return (
     <>
       <div className="project mb-4">
-        <BarChart3 size={26} aria-hidden="true" />
+        <EditorialMark icon={BarChart3} />
         <div>
           <h3>{project.copy.title}</h3>
           <p>Signaux d’achat et de vente</p>
@@ -217,6 +278,17 @@ function Botty() {
       </div>
       <div className="botty-overview grid gap-3">
         <div className="rounded-lg border border-line bg-raised p-3">
+          <figure className="mb-3 flex items-center gap-3">
+            <div
+              aria-hidden="true"
+              className="grid h-16 w-10 shrink-0 place-items-center rounded-lg border-2 border-line bg-panel text-accent-ink"
+            >
+              <Smartphone size={19} />
+            </div>
+            <figcaption className="text-xs font-medium text-muted">
+              Illustration conceptuelle · Application mobile
+            </figcaption>
+          </figure>
           {project.copy.paragraphs?.map((paragraph) => (
             <p className="text-xs leading-relaxed text-muted" key={paragraph}>
               {paragraph}
@@ -225,25 +297,40 @@ function Botty() {
           <p className="mt-2 text-xs font-semibold">Arrêt du produit prévu</p>
           <DetailsButton id={BOTTY_ID}>Consulter l’étude de cas</DetailsButton>
         </div>
-        {architecture?.entity.kind === "architecture" &&
-          architecture.entity.diagram && (
-            <div className="rounded-lg border border-line p-3">
-              <h4 className="text-sm font-semibold">Architecture</h4>
-              <ol className="architecture-preview my-2 flex flex-wrap gap-1">
-                {architecture.entity.diagram.nodes.map(({ id, label }) => (
-                  <li
-                    key={id}
-                    className="rounded-md border border-line bg-raised px-2 py-1 text-xs"
-                  >
-                    {label}
+        {diagram && (
+          <div className="rounded-lg border border-line p-3">
+            <h4 className="text-sm font-semibold">Architecture</h4>
+            <p className="my-1 text-xs text-muted">
+              Schéma conceptuel à valider
+            </p>
+            <ol className="my-2 grid gap-1">
+              {diagram.nodes.map(({ id, label }, index, nodes) => {
+                const next = nodes[index + 1];
+                const edge = diagram.connections.find(
+                  ({ from, to }) => from === id && to === next?.id,
+                );
+                const Arrow = edge?.bidirectional ? ArrowDownUp : ArrowDown;
+                return (
+                  <li key={id}>
+                    <span className="block rounded-md border border-line bg-raised px-2 py-1 text-xs">
+                      {label}
+                    </span>
+                    {edge && (
+                      <Arrow
+                        aria-hidden="true"
+                        size={13}
+                        className="mx-auto my-1 text-accent-ink"
+                      />
+                    )}
                   </li>
-                ))}
-              </ol>
-              <DetailsButton id={BOTTY_ARCHITECTURE_ID}>
-                Architecture de Botty
-              </DetailsButton>
-            </div>
-          )}
+                );
+              })}
+            </ol>
+            <DetailsButton id={BOTTY_ARCHITECTURE_ID}>
+              Architecture de Botty
+            </DetailsButton>
+          </div>
+        )}
       </div>
     </>
   );
