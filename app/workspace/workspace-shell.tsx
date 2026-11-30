@@ -1,13 +1,6 @@
 "use client";
 
 import {
-  Activity,
-  BriefcaseBusiness,
-  CodeXml,
-  GraduationCap,
-  House,
-  Layers,
-  Mail,
   Menu,
   Moon,
   PanelLeftClose,
@@ -17,8 +10,6 @@ import {
   Rows2,
   Grid2X2,
   Sun,
-  Sparkles,
-  UserRound,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ProfessionalDetails } from "./professional-details";
@@ -30,7 +21,8 @@ import {
   type Preset,
 } from "./workspace-layout";
 import { tabId, WorkspacePanel } from "./workspace-panel";
-import type { WidgetId } from "./widget-registry";
+import { widgetRegistry, type WidgetId } from "./widget-registry";
+import { PortfolioMark } from "./module-visuals";
 import { useWorkspaceStore } from "./workspace-store";
 
 const layoutOptions = [
@@ -40,16 +32,10 @@ const layoutOptions = [
   ["four", "4 zones", Grid2X2],
 ] as const;
 
-const shortcuts = [
-  ["presentation", "Accueil", House],
-  ["disponibilite", "Disponibilité", UserRound],
-  ["experiences", "Expériences", BriefcaseBusiness],
-  ["formations", "Formations", GraduationCap],
-  ["stack", "Stack", Layers],
-  ["expertises", "Expertises", Sparkles],
-  ["botty", "Botty", CodeXml],
-  ["activite", "Activité GitHub", Activity],
-  ["contact", "Contact", Mail],
+const shortcutGroups = [
+  ["presentation", "disponibilite", "contact"],
+  ["stack", "expertises", "experiences", "formations"],
+  ["interets", "botty", "architecture", "activite"],
 ] as const;
 
 const desktopQuery = "(min-width: 901px)";
@@ -137,7 +123,7 @@ export function WorkspaceShell() {
       data-ready={ready}
       data-layout={mode}
     >
-      <header className="flex min-h-14 shrink-0 items-center gap-3 border-b border-line px-3 md:min-h-[60px] md:px-5">
+      <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-line px-2 md:h-16 md:gap-6 md:px-7">
         <button
           className={desktop ? "hidden" : "icon-button"}
           type="button"
@@ -147,15 +133,19 @@ export function WorkspaceShell() {
         >
           <Menu size={19} aria-hidden="true" />
         </button>
-        <span className="brand">
-          PW<span>.</span>
+        <div className="flex min-w-0 items-center gap-2 md:gap-6">
+          <PortfolioMark />
+          <span className="truncate text-sm font-bold md:text-xl">
+            PopBatmanPortfolio
+          </span>
+        </div>
+        <span className="hidden border-l border-line pl-6 text-base text-muted xl:inline">
+          Portfolio de développeur
         </span>
-        <span className="hidden text-muted sm:inline">/</span>
-        <span className="text-sm font-semibold">Mon portfolio</span>
         <div className="ml-auto flex items-center gap-3">
           {desktop && (
             <div
-              className="flex gap-1 rounded-lg border border-line bg-panel p-0.5"
+              className="flex gap-2 lg:gap-3"
               role="group"
               aria-label="Disposition"
             >
@@ -164,10 +154,10 @@ export function WorkspaceShell() {
                   type="button"
                   key={id}
                   aria-pressed={preset === id}
-                  className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-semibold hover:bg-raised aria-pressed:bg-accent aria-pressed:text-[#141414]"
+                  className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-semibold hover:bg-raised lg:px-4 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-[#141414]"
                   onClick={() => setLayout(id)}
                 >
-                  <Icon size={16} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                   {label}
                 </button>
               ))}
@@ -175,15 +165,15 @@ export function WorkspaceShell() {
           )}
           <button
             type="button"
-            className="icon-button rounded-full border border-line"
+            className="icon-button md:ml-3"
             aria-label="Changer le thème"
             aria-pressed={preferences.theme === "light"}
             onClick={useWorkspaceStore.getState().toggleTheme}
           >
             {preferences.theme === "dark" ? (
-              <Moon size={17} aria-hidden="true" />
+              <Sun size={23} aria-hidden="true" />
             ) : (
-              <Sun size={17} aria-hidden="true" />
+              <Moon size={23} aria-hidden="true" />
             )}
           </button>
         </div>
@@ -191,27 +181,40 @@ export function WorkspaceShell() {
       <div className="relative flex min-h-0 flex-1">
         {(desktop || mobileMenu) && (
           <aside
-            className={`workspace-sidebar flex shrink-0 flex-col border-r border-line bg-workspace p-2.5 ${desktop ? (preferences.sidebarCollapsed ? "w-14" : "w-[190px] xl:w-[208px]") : "absolute inset-y-0 left-0 z-30 w-[200px] shadow-xl"}`}
+            className={`workspace-sidebar flex shrink-0 flex-col border-r border-line bg-workspace p-2.5 ${desktop ? (preferences.sidebarCollapsed ? "w-14" : "w-[190px] xl:w-[220px]") : "absolute inset-y-0 left-0 z-30 w-[200px] shadow-xl"}`}
           >
             <nav
               className="flex flex-col gap-1 overflow-auto"
               aria-label="Modules du portfolio"
             >
-              {shortcuts.map(([id, label, Icon]) => (
-                <button
-                  type="button"
-                  key={id}
-                  aria-label={label}
-                  aria-current={selectedShortcut === id ? "true" : undefined}
-                  title={label}
-                  className="flex min-h-9 items-center gap-3 rounded-lg px-2.5 text-left text-sm font-medium hover:bg-raised aria-[current=true]:bg-selected aria-[current=true]:text-accent-ink"
-                  onClick={() => openShortcut(id)}
-                >
-                  <Icon size={17} className="shrink-0" aria-hidden="true" />
-                  {(!desktop || !preferences.sidebarCollapsed) && (
-                    <span>{label}</span>
-                  )}
-                </button>
+              {shortcutGroups.map((group) => (
+                <div key={group[0]} className="sidebar-group">
+                  {group.map((id) => {
+                    const { title, Icon } = widgetRegistry[id];
+                    return (
+                      <button
+                        type="button"
+                        key={id}
+                        aria-label={`Ouvrir : ${title}`}
+                        aria-current={
+                          selectedShortcut === id ? "true" : undefined
+                        }
+                        title={title}
+                        className="sidebar-link"
+                        onClick={() => openShortcut(id)}
+                      >
+                        <Icon
+                          size={20}
+                          className="shrink-0"
+                          aria-hidden="true"
+                        />
+                        {(!desktop || !preferences.sidebarCollapsed) && (
+                          <span>{title}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
             </nav>
             {desktop && (

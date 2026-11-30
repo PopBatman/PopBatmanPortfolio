@@ -80,48 +80,52 @@ export function WorkspacePanel({
       }}
       onDrop={(event) => receive(event)}
     >
-      <header className="relative flex min-w-0 items-center gap-1 border-b border-line px-2 pt-1">
+      <header className="relative flex min-w-0 items-center gap-1 border-b border-line px-2 pt-1.5">
         <div
-          className="tab-scroll flex min-w-0 max-w-full gap-1 overflow-x-auto"
+          className="tab-scroll flex min-w-0 max-w-full gap-1.5 overflow-x-auto"
           role="tablist"
           aria-label={`Onglets du panneau ${index + 1}`}
         >
-          {tabs.map((id) => (
-            <div
-              key={id}
-              role="presentation"
-              className="tab-frame group flex shrink-0 items-center rounded-t-lg border-b-2 border-transparent bg-raised data-[active=true]:border-accent data-[active=true]:bg-selected"
-              data-active={active === id}
-              draggable
-              onDragStart={(event) => {
-                event.dataTransfer.effectAllowed = "move";
-                event.dataTransfer.setData(tabMime, id);
-              }}
-              onDrop={(event) => receive(event, id)}
-            >
-              <button
-                id={tabId(id)}
-                role="tab"
-                type="button"
-                aria-selected={active === id}
-                aria-controls={`workspace-module-${id}`}
-                tabIndex={active === id ? 0 : -1}
-                className="px-3 py-2 text-sm font-semibold"
-                onKeyDown={(event) => navigate(event, id)}
-                onClick={() => onActivate(id)}
+          {tabs.map((id) => {
+            const { title, Icon } = widgetRegistry[id];
+            return (
+              <div
+                key={id}
+                role="presentation"
+                className="tab-frame group flex shrink-0 items-center rounded-t-lg border border-transparent border-b-[3px] data-[active=true]:border-line data-[active=true]:border-b-accent data-[active=true]:bg-selected"
+                data-active={active === id}
+                draggable
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData(tabMime, id);
+                }}
+                onDrop={(event) => receive(event, id)}
               >
-                {widgetRegistry[id].title}
-              </button>
-              <button
-                className="tab-close grid size-7 shrink-0 place-items-center rounded-md hover:bg-panel"
-                type="button"
-                aria-label={`Fermer ${widgetRegistry[id].title}`}
-                onClick={() => onClose(id)}
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            </div>
-          ))}
+                <button
+                  id={tabId(id)}
+                  role="tab"
+                  type="button"
+                  aria-selected={active === id}
+                  aria-controls={`workspace-module-${id}`}
+                  tabIndex={active === id ? 0 : -1}
+                  className="flex min-h-9 items-center gap-2 px-2 py-1.5 text-sm md:text-base group-data-[active=true]:font-bold"
+                  onKeyDown={(event) => navigate(event, id)}
+                  onClick={() => onActivate(id)}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                  {title}
+                </button>
+                <button
+                  className="tab-close grid size-5 shrink-0 place-items-center rounded-md text-muted hover:bg-raised hover:text-ink"
+                  type="button"
+                  aria-label={`Fermer ${widgetRegistry[id].title}`}
+                  onClick={() => onClose(id)}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })}
         </div>
         <details
           name={`panel-actions-${index}`}
@@ -229,7 +233,7 @@ export function WorkspacePanel({
               aria-labelledby={tabId(id)}
               hidden={active !== id}
               data-widget={id}
-              className="panel-content min-h-0 flex-1 overflow-auto overscroll-contain p-4 md:p-5"
+              className="panel-content min-h-0 flex-1 overflow-auto overscroll-contain p-4"
             >
               {active === id && <Content />}
             </div>
