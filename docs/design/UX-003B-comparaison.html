@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comparaison visuelle UX-003B</title>
+  <style>
+    body {
+      margin: 1rem;
+      background: #101112;
+      color: #f5f5f5;
+      font: 1rem system-ui, sans-serif;
+    }
+    h1 { font-size: 1.3rem; }
+    input { max-width: 100%; }
+    figure { min-width: 0; margin: 0; }
+    .captures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    img { display: block; width: 100%; height: auto; }
+    figcaption { margin-block: 0.6rem; }
+  </style>
+  <h1>Comparaison visuelle UX-003B</h1>
+  <form>
+    <label for="reference">Charger le PNG de la maquette validée</label>
+    <input id="reference" type="file" accept="image/png" />
+  </form>
+  <p>Les vues sont affichées à largeur égale. Le rendu Chromium a été capturé à 1672 × 941, avec la composition initiale et le thème sombre.</p>
+  <div class="captures">
+    <figure>
+      <figcaption id="reference-label">Rendu précédent UX-003 · comparaison provisoire</figcaption>
+      <img id="reference-image" src="../screenshots/ux-003-desktop-dark.png" alt="Rendu Chromium UX-003" />
+    </figure>
+    <figure>
+      <figcaption>Rendu UX-003B · Chromium</figcaption>
+      <img src="../screenshots/ux-003b-reference-size-dark.png" alt="Rendu Chromium UX-003B" />
+    </figure>
+  </div>
+  <script>
+    const input = document.querySelector("#reference");
+    const image = document.querySelector("#reference-image");
+    const label = document.querySelector("#reference-label");
+    let url;
+
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      if (!file) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(file);
+      image.src = url;
+      image.alt = "Maquette de référence chargée localement";
+      label.textContent = "Référence chargée · " + file.name;
+    });
+  </script>
+</html>
