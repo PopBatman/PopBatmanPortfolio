@@ -7,9 +7,7 @@ import {
   Database,
   House,
   Network,
-  Plane,
   Settings,
-  Shield,
   Sparkles,
   Target,
   TrendingUp,
@@ -47,7 +45,8 @@ import {
   EditorialMark,
   TechnologyMark,
 } from "./module-visuals";
-import { DetailsButton } from "./professional-details";
+import { DetailsButton } from "./content-navigation";
+import { ExperienceMark } from "./professional-details";
 import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 
@@ -154,31 +153,47 @@ function Experience() {
       (b.entity.period.end ?? Infinity) - (a.entity.period.end ?? Infinity),
   );
   return (
-    <ol className="career-list" aria-label="Expériences professionnelles">
-      {entries.map(({ entity, copy }, index) => {
-        const Icon = [Shield, Plane][index] ?? BriefcaseBusiness;
-        return (
-          <li key={entity.id}>
-            <Icon
-              className="career-symbol"
-              aria-hidden="true"
-              strokeWidth={1.4}
-            />
-            <div className="min-w-0">
-              <h2>
-                <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
-              </h2>
-              <p className="text-sm text-muted">
-                {entity.role.fr} · {formatYears(entity.period, "fr")}
-              </p>
-              {copy.paragraphs?.[0] && (
-                <p className="mt-1.5 text-muted">{copy.paragraphs[0]}</p>
-              )}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+    <section className="career-overview">
+      <header className="career-heading">
+        <BriefcaseBusiness size={27} aria-hidden="true" />
+        <div>
+          <h2>Expériences professionnelles</h2>
+          <p>Parcours, missions et technologies</p>
+        </div>
+      </header>
+      <ol className="career-list" aria-label="Expériences professionnelles">
+        {entries.map(({ entity, copy }) => {
+          return (
+            <li key={entity.id}>
+              <DetailsButton
+                id={entity.id}
+                className="career-card"
+                label={copy.title}
+              >
+                <span className="career-symbol">
+                  <ExperienceMark
+                    id={entity.id}
+                    aria-hidden="true"
+                    strokeWidth={1.4}
+                  />
+                </span>
+                <span className="min-w-0">
+                  <strong>{copy.title}</strong>
+                  <span className="block text-sm text-muted">
+                    {entity.role.fr} · {formatYears(entity.period, "fr")}
+                  </span>
+                  {copy.paragraphs?.[0] && (
+                    <span className="career-summary block text-muted">
+                      {copy.paragraphs[0]}
+                    </span>
+                  )}
+                </span>
+              </DetailsButton>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -188,16 +203,23 @@ function Education() {
       <h2 className="editorial-title">Formations</h2>
       <ul className="module-list">
         {publishedEntries("education", "fr").map(({ entity, copy }) => (
-          <li key={entity.id} className="flex items-start gap-3">
-            <EditorialMark icon={GraduationCap} />
-            <div>
-              <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
-              {entity.period && (
-                <p>
-                  {entity.institution?.fr} · {formatYears(entity.period, "fr")}
-                </p>
-              )}
-            </div>
+          <li key={entity.id}>
+            <DetailsButton
+              id={entity.id}
+              className="consultation-card"
+              label={copy.title}
+            >
+              <EditorialMark icon={GraduationCap} />
+              <span className="min-w-0 flex-1">
+                <strong>{copy.title}</strong>
+                {entity.period && (
+                  <small>
+                    {entity.institution?.fr} ·{" "}
+                    {formatYears(entity.period, "fr")}
+                  </small>
+                )}
+              </span>
+            </DetailsButton>
           </li>
         ))}
       </ul>
@@ -211,9 +233,15 @@ function Interests() {
       <h2 className="editorial-title">Centres d’intérêt</h2>
       <ul className="module-list">
         {publishedEntries("interest", "fr").map(({ entity, copy }) => (
-          <li key={entity.id} className="flex items-center gap-3">
-            <EditorialMark icon={Heart} />
-            {copy.title}
+          <li key={entity.id}>
+            <DetailsButton
+              id={entity.id}
+              className="consultation-card"
+              label={copy.title}
+            >
+              <EditorialMark icon={Heart} />
+              <span className="flex-1">{copy.title}</span>
+            </DetailsButton>
           </li>
         ))}
       </ul>
@@ -251,10 +279,16 @@ function Expertise() {
       <ul className="module-list" aria-label="Expertises professionnelles">
         {publishedEntries("expertise", "fr").map(({ entity, copy }) => (
           <li key={entity.id}>
-            <strong>
-              <DetailsButton id={entity.id}>{copy.title}</DetailsButton>
-            </strong>
-            <p>{autonomyLevels[entity.level]}</p>
+            <DetailsButton
+              id={entity.id}
+              className="consultation-card"
+              label={copy.title}
+            >
+              <span>
+                <strong>{copy.title}</strong>
+                <small>{autonomyLevels[entity.level]}</small>
+              </span>
+            </DetailsButton>
           </li>
         ))}
       </ul>
