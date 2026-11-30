@@ -1,15 +1,12 @@
 # Contenus et stratégie éditoriale V1
 
-Référence : douze ateliers éditoriaux approuvés par le propriétaire dans la conversation Portfolio (27/11/2026). Les concepts sont validés ; les faits individuels, formulations définitives, captures, dates, liens et PDF doivent encore être vérifiés avant publication. Ce document n'autorise aucun agent, déploiement ni modification de visibilité.
+Référence : douze ateliers éditoriaux approuvés par le propriétaire dans la conversation Portfolio (27/11/2026). Les faits et les formulations sont intégrés après validation explicite, notamment dans #60 pour le positionnement et les récits professionnels. Les dates, liens et PDF qui restent à renseigner suivent le même processus.
 
 ## 1. Présentation et positionnement
 
-Cible : recruteurs, responsables techniques et décideurs. Titre principal : Développeur polyvalent. Sous-titre : FullStack · Architecture logicielle · Pilotage technique · IA agentique. Philosophie : concevoir, développer, industrialiser.
+Cible : recruteurs, responsables techniques et décideurs. Le titre publié est « Ingénieur logiciel ». Le sous-titre validé est « Architecture logicielle · Pilotage technique · IA agentique ».
 
-Proposition rédactionnelle à relire :
-> Passionné par le développement et la conception de systèmes logiciels, j'interviens sur l'ensemble du cycle de vie d'une application, de son architecture à sa mise en production.
->
-> J'explore aujourd'hui de nouvelles méthodes de développement intégrant l'intelligence artificielle, l'automatisation et les workflows agentiques, avec une attention particulière portée à la qualité, à la sécurité et à la maintenabilité.
+La présentation compacte expose le cycle projet et l’intérêt pour l’industrialisation et l’IA. La version complète développe le parcours, la démarche et l’évolution souhaitée. Les deux textes français validés figurent dans l’entrée `profile:positionnement`. [Catalogue professionnel](../app/content/professional-content.ts) · [Validation éditoriale #60](https://github.com/PopBatman/PopBatmanPortfolio/issues/60)
 
 Portrait réel validé uniquement ; initiales en son absence. Pas de métrique d'ancienneté ou de responsabilité inventée.
 
@@ -20,6 +17,8 @@ Portrait réel validé uniquement ; initiales en son absence. Pas de métrique d
 ## 3. Expériences
 
 Frise illustrée (entreprise, poste, période, technologies) complétée par les missions et les contributions dans le module Expériences. Données à établir à partir du CV et d'une validation explicite. Pour le parcours professionnel, notamment les missions liées à la Gendarmerie, limiter le contenu à des informations réellement publiables, anonymiser les projets, ne pas exposer systèmes internes, données, volumes, identifiants, documents ou détails sensibles. Ne pas assimiler une expérimentation à un déploiement.
+
+Les cinq récits validés dans #60 s’appuient sur les mêmes intitulés, périodes, contrats, missions et technologies. La phrase d’ouverture de chaque récit sert de résumé compact. Le récit et les missions se lisent dans le flux de chaque expérience en mode Solo, en panneau agrandi, sur mobile et dans les autres panneaux hauts. [Catalogue du parcours](../app/content/career-content.ts)
 
 ## 4. Stack technique
 
@@ -44,6 +43,8 @@ Fiche : domaine, usage professionnel/personnel/apprentissage, compétences concr
 
 FullStack, architecture logicielle, IA agentique, industrialisation, data engineering, sécurité applicative, pilotage technique, qualité logicielle. Fiches : description, méthode, technologies, réalisations et preuves publiques. Lier aux projets et expériences plutôt que répéter les mêmes textes. Le widget Stack répond aux outils, Expertises aux capacités, Architecture aux choix de conception.
 
+Six piliers ouvrent la lecture dans l’ordre approuvé par #60. Les preuves rejoignent le pilier associé en lecture complète. Data Engineering et Sécurité applicative restent visibles parmi les expertises complémentaires. Les huit expertises, leurs niveaux et les dix-sept compétences transversales restent issus des mêmes entités. [Piliers et catalogue technique](../app/content/technical-content.ts)
+
 ## 6. Architecture
 
 React Flow affiche directement le schéma interactif dans le module Architecture. Nœuds cliquables (rôle, connexions), contexte, contraintes, alternatives, décisions, justifications, limites. Données statiques et typées, équivalent textuel accessible, intégration sans conflit de gestes avec le workspace. Vérifier la compatibilité avec export statique.
@@ -55,6 +56,8 @@ Le schéma de travail de Botty représente les flux de données entre collecte, 
 Botty est l’unique étude de cas de projet personnel du Portfolio V1. LeStudio, Workflow agentique et Portfolio sont reportés comme études de cas. L’IA agentique reste une expertise professionnelle.
 
 Créé en 2025 et développé en solo, Botty visait à générer des signaux d’achat et de vente de qualité. Une année de développement sans IA a précédé six mois avec IA. La réalisation principale est la mise en production du produit complet, avec CI/CD et configuration du serveur. Le produit était opérationnel et accessible au public au moment de l’atelier éditorial et son arrêt est prévu. Le développement agentique sans méthode structurée a été la principale difficulté. La commercialisation a été abandonnée, la valeur ajoutée ayant été jugée insuffisante. Tout lien de démonstration reste soumis à vérification et approbation.
+
+Le bandeau présente la livraison du produit et l’arrêt prévu. L’étude de cas regroupe le contexte, le développement et la décision de commercialisation avec l’architecture conceptuelle en regard. [Catalogue Botty](../app/content/botty-content.ts)
 
 ## 8. Activité GitHub et Changelog
 
@@ -100,6 +103,8 @@ Données statiques versionnées avec identifiants stables et références entre 
 | #35 | DEV-006D : études de cas, diagrammes React Flow |
 | #36 | DEV-006E : activité GitHub, Changelog |
 | #37 | DEV-006F : CV multiversions |
+| #60 | DEV-006G : positionnement, parcours, piliers et étude de cas Botty |
+| #61 | Développement agentique : contrat séparé |
 | #26 | DEV-007 : FR/EN, tous contenus et interactions |
 | #27 | DEV-008 : contact et réseaux |
 | #28 | DEV-009 : qualité et validation globale |

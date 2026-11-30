@@ -27,12 +27,22 @@ test("renders five chronological experiences and their approved missions in plac
   await expect(
     experience.nth(1).getByText("Ingénieur R&D / Officier sous contrat"),
   ).toBeVisible();
+  await expect(experience.nth(1).getByRole("heading")).toBeInViewport();
+  await expect(
+    timeline.getByRole("group", { name: "Missions et contributions" }),
+  ).toHaveCount(0);
   await expect(
     experience.nth(1).getByText("Django REST Framework", { exact: true }),
   ).toBeVisible();
+  const eleeContribution = experience
+    .nth(2)
+    .getByText(/rôle informel de référent sur les problématiques frontend/);
   await expect(
-    experience.nth(2).getByText(/rôle informel de référent frontend/),
+    experience
+      .nth(2)
+      .getByText(/Participation au développement d'une solution SaaS/),
   ).toBeVisible();
+  await expect(eleeContribution).toBeHidden();
   await expect(
     experience.nth(3).getByText("Alternance puis CDD"),
   ).toBeVisible();
@@ -63,8 +73,17 @@ test("renders five chronological experiences and their approved missions in plac
       .getByText("Rédaction des spécifications fonctionnelles et techniques."),
   ).toBeVisible();
   await expect(
+    experience
+      .nth(1)
+      .getByText("Conception complète de l’application à partir de zéro."),
+  ).toBeVisible();
+  await expect(eleeContribution).toBeVisible();
+  await expect(
+    experience.nth(3).getByText("Équipe de deux personnes."),
+  ).toBeVisible();
+  await expect(
     panel.getByRole("group", { name: "Missions et contributions" }),
-  ).toHaveCount(2);
+  ).toHaveCount(3);
 });
 
 test("shows the four education entries and lets visitors scroll to every experience at 390px", async ({

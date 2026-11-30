@@ -54,13 +54,13 @@ test("renders profile, availability, contact and interests as autonomous modules
   const presentation = page.locator('[data-widget="presentation"]');
   await expect(
     presentation.getByRole("heading", {
-      name: "Développeur polyvalent",
+      name: "Ingénieur logiciel",
       exact: true,
     }),
   ).toBeVisible();
   await expect(
     presentation.getByText(
-      "FullStack · Architecture logicielle · Pilotage technique · IA agentique",
+      "Architecture logicielle · Pilotage technique · IA agentique",
     ),
   ).toBeVisible();
   await expect(presentation.getByRole("button")).toHaveCount(0);
@@ -101,4 +101,46 @@ test("renders profile, availability, contact and interests as autonomous modules
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+});
+
+test("uses the compact profile summaries and gives the full story priority in Solo", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1672, height: 941 });
+  await page.goto("./");
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  const presentation = page.locator('[data-widget="presentation"]');
+  const summary = presentation.locator(".profile-summary");
+  await expect(summary).toBeInViewport();
+  await expect(summary.locator("p")).toHaveText([
+    "Je conçois et développe des solutions logicielles en intervenant sur l'ensemble du cycle projet, du recueil des besoins à la mise en production.",
+    "Aujourd'hui, je m'intéresse particulièrement à l'industrialisation du développement et à l'intégration de l'IA dans les méthodes de travail des équipes techniques.",
+  ]);
+  await page.getByRole("button", { name: "Solo", exact: true }).click();
+  await expect(summary).toBeHidden();
+  await expect(
+    presentation.getByRole("heading", { name: "Parcours et démarche" }),
+  ).toBeInViewport();
+  await expect(
+    presentation.getByText(/Mon parcours m'a progressivement amené/),
+  ).toBeVisible();
+  await expect(
+    presentation.getByText(/Je souhaite poursuivre mon évolution/),
+  ).toBeVisible();
+  await expect(
+    presentation.getByText("Chef de projet technique"),
+  ).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(summary).toBeInViewport();
+  const conclusion = presentation.getByText(
+    /Je souhaite poursuivre mon évolution/,
+  );
+  await conclusion.scrollIntoViewIfNeeded();
+  await expect(conclusion).toBeInViewport();
+  await expect(page.getByRole("tab")).toHaveCount(9);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

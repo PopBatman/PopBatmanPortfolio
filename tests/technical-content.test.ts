@@ -5,7 +5,27 @@ import {
   relatedDetails,
   validateContent,
 } from "../app/content/professional-content";
-import { featuredTechnologyIds } from "../app/content/technical-content";
+import {
+  expertisePillars,
+  featuredTechnologyIds,
+} from "../app/content/technical-content";
+
+it("attaches the six editorial pillars to distinct existing expertises", () => {
+  const expertises = publishedEntries("expertise", "fr");
+  const ids = new Set<string>(
+    expertisePillars.map(({ expertise }) => expertise),
+  );
+  expect(ids.size).toBe(6);
+  expect(expertisePillars).toHaveLength(6);
+  expect(
+    expertisePillars.every(({ title, value }) => title.trim() && value.trim()),
+  ).toBe(true);
+  expect(
+    expertises
+      .filter(({ entity }) => !ids.has(entity.id))
+      .map(({ entity }) => entity.id),
+  ).toEqual(["expertise:data-engineering", "expertise:securite-applicative"]);
+});
 
 it("classifies the complete technology inventory and preserves historical labels", () => {
   const technologies = publishedEntries("technology", "fr");

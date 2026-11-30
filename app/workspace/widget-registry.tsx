@@ -3,7 +3,6 @@ import {
   BarChart3,
   BriefcaseBusiness,
   CalendarDays,
-  CodeXml,
   FileText,
   GitFork,
   GraduationCap,
@@ -16,7 +15,6 @@ import {
   Monitor,
   Network,
   Share2,
-  Sparkles,
   Target,
   type LucideIcon,
 } from "lucide-react";
@@ -29,21 +27,18 @@ import {
   relatedDetails,
 } from "../content/professional-content";
 import { autonomyLevels } from "../content/technical-classification";
+import { expertisePillars } from "../content/technical-content";
 import { Education, Experience } from "./career-modules";
 import { EditorialImage, ModuleHeading } from "./module-visuals";
 import { Architecture, Botty } from "./project-modules";
 import { Stack } from "./stack-module";
 
-const positioning = relatedDetails(profile, "fr").filter(
-  ({ entity }) => entity.kind === "expertise",
-);
 const { contracts, regions, modes, targets } = availability.terms.fr;
 const availabilityFacts = [
   { title: "Contrats", values: contracts, Icon: BriefcaseBusiness },
   { title: "Périmètre", values: regions, Icon: MapPin },
   { title: "Modalités", values: modes, Icon: Monitor },
 ];
-const profileIcons = [CodeXml, Layers, Target, Sparkles];
 
 function Presentation() {
   const copy = approvedCopy(profile, "fr");
@@ -51,6 +46,22 @@ function Presentation() {
   return (
     <section aria-label="Présentation">
       <header className="profile-hero">
+        <div className="profile-copy">
+          <p className="editorial-eyebrow">Profil</p>
+          <h1 className="editorial-title" data-motion="title">
+            {copy.title}
+            {"\u00a0"}
+            <span aria-hidden="true">/</span>
+          </h1>
+          <p className="profile-positioning">{copy.subtitle}</p>
+        </div>
+        <div className="profile-summary">
+          {copy.summary?.map((text) => (
+            <p key={text} data-motion="item">
+              {text}
+            </p>
+          ))}
+        </div>
         <figure className="profile-scene">
           <EditorialImage id="parcours-montagne" />
           <span
@@ -63,20 +74,6 @@ function Presentation() {
           </span>
           <figcaption>Illustration de parcours</figcaption>
         </figure>
-        <div className="profile-copy">
-          <p className="editorial-eyebrow">Profil</p>
-          <h1 className="editorial-title" data-motion="title">
-            {copy.title} <span aria-hidden="true">/</span>
-          </h1>
-          <p className="profile-positioning">
-            {positioning.map(({ copy }) => copy.title).join(" · ")}
-          </p>
-          {copy.paragraphs?.map((text) => (
-            <p key={text} className="text-sm text-muted">
-              {text}
-            </p>
-          ))}
-        </div>
         <ul className="profile-facts" aria-label="Modalités de disponibilité">
           {availabilityFacts.map(({ title, values, Icon }) => (
             <li key={title}>
@@ -85,33 +82,17 @@ function Presentation() {
             </li>
           ))}
         </ul>
-        <ul className="profile-chips" aria-label="Domaines d’expertise">
-          {positioning.map(({ entity, copy }, index) => {
-            const Icon = profileIcons[index];
-            return (
-              <li key={entity.id} data-motion="item">
-                {Icon && <Icon size={15} aria-hidden="true" />}
-                {copy.title}
-              </li>
-            );
-          })}
-        </ul>
       </header>
       <div className="profile-editorial">
-        <section className="editorial-card">
-          <h2 className="section-title">Domaines d’expertise</h2>
-          <ul className="profile-expertise">
-            {positioning.map(({ entity, copy }) => (
-              <li key={entity.id}>
-                <h3>{copy.title}</h3>
-                {copy.paragraphs?.map((text) => (
-                  <p key={text}>{text}</p>
-                ))}
-              </li>
-            ))}
-          </ul>
+        <section className="editorial-card" data-motion="item">
+          <h2 className="section-title">Parcours et démarche</h2>
+          {copy.paragraphs?.map((text) => (
+            <p key={text} className="max-w-[72ch]">
+              {text}
+            </p>
+          ))}
         </section>
-        <section className="editorial-card">
+        <section className="editorial-card" data-motion="item">
           <h2 className="section-title">Postes ciblés</h2>
           <ul className="editorial-bullets">
             {targets.map((target) => (
@@ -182,32 +163,81 @@ function Interests() {
   );
 }
 
+const expertises = publishedEntries("expertise", "fr");
+const pillarExpertises = new Set<string>(
+  expertisePillars.map(({ expertise }) => expertise),
+);
+
+function ExpertiseEvidence({
+  detail: { entity, copy },
+  heading,
+}: {
+  detail: (typeof expertises)[number];
+  heading: string;
+}) {
+  const references = relatedDetails(entity, "fr").filter(
+    ({ entity }) => entity.kind !== "profile",
+  );
+  return (
+    <div className="mt-3 border-t border-line pt-2 text-sm">
+      <p className="text-xs text-accent-ink">
+        {copy.title !== heading && `${copy.title} · `}
+        {autonomyLevels[entity.level]}
+      </p>
+      {copy.paragraphs?.map((text) => (
+        <p key={text} className="mt-2 text-muted">
+          {text}
+        </p>
+      ))}
+      <ul className="technology-badges" aria-label="Références du catalogue">
+        {references.map(({ entity, copy }) => (
+          <li key={entity.id}>{copy.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Expertise() {
   const skills = publishedEntries("skill", "fr");
+  const additional = expertises.filter(
+    ({ entity }) => !pillarExpertises.has(entity.id),
+  );
   return (
     <section aria-label="Expertises">
       <ModuleHeading icon={Target} title="Expertises" />
-      <ul className="editorial-facts" aria-label="Expertises professionnelles">
-        {publishedEntries("expertise", "fr").map(({ entity, copy }) => (
-          <li key={entity.id} className="editorial-card" data-motion="item">
-            <h3>{copy.title}</h3>
-            <p className="editorial-count">{autonomyLevels[entity.level]}</p>
-            {copy.paragraphs?.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-            <ul
-              className="technology-badges"
-              aria-label="Références du catalogue"
-            >
-              {relatedDetails(entity, "fr")
-                .filter(({ entity }) => entity.kind !== "profile")
-                .map(({ entity, copy }) => (
-                  <li key={entity.id}>{copy.title}</li>
-                ))}
-            </ul>
-          </li>
-        ))}
+      <ul className="expertise-pillars" aria-label="Piliers éditoriaux">
+        {expertisePillars.map(({ title, value, expertise }) => {
+          const detail = expertises.find(
+            ({ entity }) => entity.id === expertise,
+          );
+          return (
+            <li key={expertise} className="editorial-card" data-motion="item">
+              <h3>{title}</h3>
+              <p>{value}</p>
+              {detail && (
+                <div className="editorial-extension">
+                  <ExpertiseEvidence detail={detail} heading={title} />
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
+      <section
+        className="editorial-card mt-4"
+        aria-label="Expertises complémentaires"
+      >
+        <h3>Expertises complémentaires</h3>
+        <ul className="expertise-additional">
+          {additional.map((detail) => (
+            <li key={detail.entity.id}>
+              <h4>{detail.copy.title}</h4>
+              <ExpertiseEvidence detail={detail} heading={detail.copy.title} />
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="mt-5" aria-label="Compétences transversales">
         <h3 className="section-title">Compétences transversales</h3>
         <div className="editorial-facts">

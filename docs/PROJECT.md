@@ -1,7 +1,7 @@
 # Projet Portfolio
 
 ## Objectifs
-1. Publier un portfolio de développeur polyvalent destiné aux recruteurs, démontrant FullStack, architecture et IA agentique.
+1. Publier un portfolio d’ingénieur logiciel destiné aux recruteurs, présentant la réalisation FullStack, l’architecture logicielle, le pilotage technique et l’IA agentique.
 2. Prouver un workflow reproductible ChatGPT → GitHub Issues → Codex Cloud → PR → CI → fusion humaine, sans infrastructure personnelle ni clé API OpenAI.
 
 ## V1

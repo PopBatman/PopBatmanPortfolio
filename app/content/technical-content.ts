@@ -8,6 +8,44 @@ import type {
 export const STACK_ID = "collection:stack-technique";
 export const SKILLS_ID = "collection:competences-transversales";
 
+export const expertisePillars = [
+  {
+    title: "Pilotage technique",
+    value: "Transformer les besoins métiers en solutions réalisables",
+    expertise: "expertise:pilotage-technique",
+  },
+  {
+    title: "Architecture logicielle",
+    value: "Concevoir des applications structurées, maintenables et évolutives",
+    expertise: "expertise:architecture-logicielle",
+  },
+  {
+    title: "Développement FullStack",
+    value: "Maîtriser la réalisation technique d'un produit",
+    expertise: "expertise:fullstack",
+  },
+  {
+    title: "Industrialisation & DevOps",
+    value: "Construire des processus de livraison reproductibles",
+    expertise: "expertise:industrialisation-ci-cd",
+  },
+  {
+    title: "IA & développement agentique",
+    value: "Structurer l'utilisation de l'IA dans le cycle de développement",
+    expertise: "expertise:ia-agentique",
+  },
+  {
+    title: "Qualité logicielle",
+    value:
+      "Intégrer les tests, les contrôles et les validations dans la démarche projet",
+    expertise: "expertise:qualite-logicielle",
+  },
+] as const satisfies readonly {
+  title: string;
+  value: string;
+  expertise: EntityId<"expertise">;
+}[];
+
 const profile = "profile:positionnement";
 const gendarmerie = "experience:gendarmerie-nationale";
 const army = "experience:armee-air-espace";
