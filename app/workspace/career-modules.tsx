@@ -1,4 +1,9 @@
-import { BriefcaseBusiness, CalendarDays, GraduationCap } from "lucide-react";
+import {
+  BookOpen,
+  BriefcaseBusiness,
+  CalendarDays,
+  GraduationCap,
+} from "lucide-react";
 import {
   formatYears,
   publishedEntries,
@@ -58,6 +63,45 @@ function ExperienceTechnologies({
         );
       })}
     </ul>
+  );
+}
+
+function ExperienceMissions({
+  experience,
+  sections,
+}: {
+  experience: Entity<"experience">;
+  sections: NonNullable<(typeof experiences)[number]["copy"]["sections"]>;
+}) {
+  const expertise = relatedDetails(experience, "fr").filter(
+    ({ entity }) => entity.kind === "expertise",
+  );
+  return (
+    <div
+      className="career-missions"
+      role="group"
+      aria-label="Missions et contributions"
+    >
+      <div className="career-mission-grid">
+        {sections.map(({ title, items }) => (
+          <section key={title} className="min-w-0">
+            <h4 className="text-xs font-semibold">{title}</h4>
+            <ul className="editorial-bullets">
+              {items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      {expertise.length > 0 && (
+        <ul className="technology-badges" aria-label="Expertises associées">
+          {expertise.map(({ entity, copy }) => (
+            <li key={entity.id}>{copy.title}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -133,6 +177,12 @@ export function Experience() {
                       ))}
                       <ExperienceTechnologies experience={entity} />
                     </div>
+                    {copy.sections?.length ? (
+                      <ExperienceMissions
+                        experience={entity}
+                        sections={copy.sections}
+                      />
+                    ) : null}
                   </article>
                 </li>
               );
@@ -140,50 +190,13 @@ export function Experience() {
           </ol>
         </div>
       </div>
-      <section
-        className="career-depth"
-        aria-labelledby="missions-professionnelles"
-      >
-        <h3 id="missions-professionnelles" className="section-title">
-          Missions et contributions
-        </h3>
-        <div className="career-depth-grid">
-          {experiences
-            .filter(({ copy }) => copy.sections?.length)
-            .map(({ entity, copy }) => (
-              <article key={entity.id} className="editorial-card">
-                <h4>{copy.title}</h4>
-                {copy.sections?.map(({ title, items }) => (
-                  <section key={title} className="mt-3">
-                    <h5 className="text-sm font-semibold">{title}</h5>
-                    <ul className="editorial-bullets">
-                      {items.map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-                <ul
-                  className="technology-badges"
-                  aria-label="Expertises associées"
-                >
-                  {relatedDetails(entity, "fr")
-                    .filter(({ entity }) => entity.kind === "expertise")
-                    .map(({ entity, copy }) => (
-                      <li key={entity.id}>{copy.title}</li>
-                    ))}
-                </ul>
-              </article>
-            ))}
-        </div>
-      </section>
     </section>
   );
 }
 
 export function Education() {
   return (
-    <section aria-label="Formations">
+    <section className="academic-layout" aria-label="Formations">
       <header className="academic-banner">
         <div>
           <p className="editorial-eyebrow">Parcours académique</p>
@@ -195,22 +208,32 @@ export function Education() {
         <EditorialImage id="formation-etudes" />
       </header>
       <ol className="academic-grid" aria-label="Parcours académique">
-        {formations.map(({ entity, copy }) => (
-          <li key={entity.id}>
-            <article className="academic-card" data-motion="item">
-              {entity.institution && (
-                <p className="academic-institution">{entity.institution.fr}</p>
-              )}
-              <h3>{copy.title}</h3>
-              {entity.period && (
-                <p className="career-date">
-                  <CalendarDays size={15} aria-hidden="true" />
-                  {formatYears(entity.period, "fr")}
-                </p>
-              )}
-            </article>
-          </li>
-        ))}
+        {formations.map(({ entity, copy }) => {
+          const Icon = entity.period ? GraduationCap : BookOpen;
+          return (
+            <li key={entity.id}>
+              <article className="academic-card" data-motion="item">
+                <span className="academic-marker" aria-hidden="true">
+                  <Icon size={19} />
+                </span>
+                <div className="grid min-w-0 gap-2">
+                  <h3>{copy.title}</h3>
+                  {entity.institution && (
+                    <p className="academic-institution">
+                      {entity.institution.fr}
+                    </p>
+                  )}
+                  {entity.period && (
+                    <p className="career-date">
+                      <CalendarDays size={14} aria-hidden="true" />
+                      {formatYears(entity.period, "fr")}
+                    </p>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

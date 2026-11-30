@@ -57,7 +57,8 @@ test("fits the twelve featured cards into the reference four-zone stack panel", 
   const gallery = page
     .locator('[data-widget="stack"]')
     .getByRole("list", { name: "Technologies du catalogue" });
-  for (const card of (await gallery.getByRole("listitem").all()).slice(0, 12)) {
+  await expect(gallery.getByRole("listitem")).toHaveCount(12);
+  for (const card of await gallery.getByRole("listitem").all()) {
     await expect(card).toBeInViewport({ ratio: 0.98 });
   }
 });

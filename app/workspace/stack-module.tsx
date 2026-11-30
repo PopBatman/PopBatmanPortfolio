@@ -1,5 +1,14 @@
+"use client";
+
 import { Layers, Search } from "lucide-react";
-import { useState } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { featuredTechnologyIds } from "../content/technical-content";
 import {
   technologyCategories,
@@ -38,6 +47,31 @@ const categories = Object.entries(technologyCategories) as [
   string,
 ][];
 
+type StackControls = {
+  category: TechnologyCategory | "all" | "featured";
+  usage: TechnologyUsage | "";
+  query: string;
+  catalogueExpanded: boolean;
+};
+
+const StackControlsContext = createContext<
+  [StackControls, Dispatch<SetStateAction<StackControls>>] | null
+>(null);
+
+export function StackControlsProvider({ children }: { children: ReactNode }) {
+  const controls = useState<StackControls>({
+    category: "all",
+    usage: "",
+    query: "",
+    catalogueExpanded: false,
+  });
+  return (
+    <StackControlsContext.Provider value={controls}>
+      {children}
+    </StackControlsContext.Provider>
+  );
+}
+
 function searchable(text: string) {
   return text
     .toLocaleLowerCase("fr")
@@ -46,12 +80,12 @@ function searchable(text: string) {
 }
 
 export function Stack() {
-  const [category, setCategory] = useState<
-    TechnologyCategory | "all" | "featured"
-  >("all");
-  const [usage, setUsage] = useState<TechnologyUsage | "">("");
-  const [query, setQuery] = useState("");
+  const controls = useContext(StackControlsContext);
+  if (!controls) throw new Error("StackControlsProvider is missing");
+  const [{ category, usage, query, catalogueExpanded }, setControls] = controls;
   const normalizedQuery = searchable(query.trim());
+  const unfiltered = category === "all" && !usage && !normalizedQuery;
+  const preview = unfiltered && !catalogueExpanded;
   const results = gallery.filter(
     ({ entity, copy, featured }) =>
       (category === "all" ||
@@ -63,13 +97,29 @@ export function Stack() {
         ).includes(normalizedQuery)),
   );
 
+  function updateControls(change: Partial<StackControls>) {
+    setControls((current) => ({ ...current, ...change }));
+  }
+
   return (
-    <section aria-label="Stack technique">
+    <section aria-label="Stack technique" data-compact-preview={preview}>
       <div className="stack-compact-header">
         <ModuleHeading icon={Layers} title="Stack technique">
-          <span className="editorial-count">
-            {featuredTechnologyIds.length} technologies à la une
-          </span>
+          {unfiltered && (
+            <button
+              type="button"
+              className="rounded-md border border-line px-2 py-1.5 text-xs font-semibold text-accent-ink hover:bg-raised"
+              aria-controls="technology-gallery"
+              aria-expanded={catalogueExpanded}
+              onClick={() =>
+                updateControls({ catalogueExpanded: !catalogueExpanded })
+              }
+            >
+              {catalogueExpanded
+                ? "Revenir à la sélection"
+                : `Voir les ${gallery.length} technologies`}
+            </button>
+          )}
         </ModuleHeading>
       </div>
       <header className="stack-hero">
@@ -93,7 +143,7 @@ export function Stack() {
             type="search"
             placeholder="Rechercher une technologie…"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateControls({ query: event.target.value })}
           />
         </label>
         <label>
@@ -101,7 +151,9 @@ export function Stack() {
           <select
             value={category}
             onChange={(event) =>
-              setCategory(event.target.value as typeof category)
+              updateControls({
+                category: event.target.value as typeof category,
+              })
             }
           >
             <option value="all">Toutes ({gallery.length})</option>
@@ -120,7 +172,9 @@ export function Stack() {
           <span className="sr-only">Usage</span>
           <select
             value={usage}
-            onChange={(event) => setUsage(event.target.value as typeof usage)}
+            onChange={(event) =>
+              updateControls({ usage: event.target.value as typeof usage })
+            }
           >
             <option value="">Tous les usages</option>
             {Object.entries(technologyUsage).map(([id, title]) => (
@@ -132,13 +186,26 @@ export function Stack() {
         </label>
       </div>
       <p className="technology-count" role="status">
-        {results.length} {results.length === 1 ? "technologie" : "technologies"}
+        {preview && (
+          <span className="technology-preview-count">
+            {featuredTechnologyIds.length} technologies à la une
+          </span>
+        )}
+        <span className={preview ? "technology-full-count" : undefined}>
+          {results.length}{" "}
+          {results.length === 1 ? "technologie" : "technologies"}
+        </span>
       </p>
-      <ul className="technology-gallery" aria-label="Technologies du catalogue">
-        {results.map(({ entity, copy, career }) => (
+      <ul
+        className="technology-gallery"
+        id="technology-gallery"
+        aria-label="Technologies du catalogue"
+      >
+        {results.map(({ entity, copy, career, featured }) => (
           <li
             key={entity.id}
             data-technology={entity.id}
+            data-featured={featured}
             className="technology-tile"
             data-motion="item"
           >

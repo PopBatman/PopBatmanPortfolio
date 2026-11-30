@@ -39,6 +39,8 @@
   --text: #191a1c;
   --muted: #555860;
   --accent-text: #735800;
+  --image-edge-blend: 13%;
+  --botty-edge-blend: 38%;
 }
 
 .workspace :focus-visible {
@@ -82,7 +84,16 @@
   z-index: 2;
 }
 .tab-scroll {
+  overscroll-behavior-inline: contain;
+  scrollbar-color: color-mix(in srgb, var(--muted) 70%, var(--surface))
+    var(--surface);
   scrollbar-width: thin;
+}
+.workspace[data-layout="solo"] .tab-frame [role="tab"] {
+  @apply min-h-10 whitespace-nowrap;
+}
+.workspace[data-layout="solo"] .tab-close {
+  @apply mr-0.5 size-6;
 }
 .panel-menu summary {
   list-style: none;
@@ -172,10 +183,15 @@
 }
 @media (min-width: 1280px) and (min-height: 780px) {
   .sidebar-scene {
-    @apply -mx-2.5 my-auto block min-h-0 shrink;
-    max-height: min(24dvh, 246px);
+    @apply mx-auto my-auto block min-h-0 shrink;
+    max-width: 180px;
+    max-height: min(20dvh, 205px);
     overflow: hidden;
-    mask-image: linear-gradient(transparent, #000 19%, #000 73%, transparent);
+    mask-image: linear-gradient(
+      transparent,
+      #000 var(--image-edge-blend, 19%) 80%,
+      transparent
+    );
   }
   .sidebar-scene img {
     @apply mx-auto h-auto max-w-full;
@@ -254,7 +270,6 @@
 }
 .editorial-facts,
 .profile-editorial,
-.career-depth-grid,
 .academic-grid {
   @apply grid gap-3;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -398,8 +413,21 @@
   max-width: 347px;
   margin-inline: auto;
 }
-.career-depth {
-  @apply mt-5;
+.career-missions {
+  @apply grid gap-2 border-t border-line px-3 py-2.5;
+}
+.career-mission-grid {
+  @apply grid gap-x-4 gap-y-3;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+}
+.career-missions .editorial-bullets {
+  @apply mt-1 gap-1 text-xs leading-snug;
+}
+.career-missions .technology-badges {
+  @apply mt-0;
+}
+.academic-layout {
+  @apply mx-auto max-w-6xl;
 }
 .academic-banner {
   @apply relative isolate mb-3 flex min-w-0 flex-wrap items-center justify-between gap-2 overflow-hidden rounded-xl border border-line bg-raised;
@@ -423,13 +451,16 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
 }
 .academic-card {
-  @apply h-full content-start gap-2 border-l-accent px-4 py-3;
+  @apply h-full grid-cols-[auto_minmax(0,1fr)] content-start gap-3 border-l-accent px-3 py-3;
+}
+.academic-marker {
+  @apply grid size-9 shrink-0 place-items-center rounded-md border border-line bg-panel text-accent-ink;
 }
 .academic-institution {
   @apply text-xs font-semibold text-accent-ink;
 }
 .academic-card .career-date {
-  @apply mb-0;
+  @apply mb-0 justify-self-start rounded-full border border-line bg-panel px-2 py-0.5;
 }
 
 .stack-hero {
@@ -460,6 +491,9 @@
 .technology-count {
   @apply my-2 text-[11px] text-muted;
 }
+.technology-preview-count {
+  display: none;
+}
 .technology-gallery {
   @apply grid min-w-0 grid-cols-2 gap-2;
 }
@@ -471,6 +505,28 @@
 }
 .technology-mark {
   @apply block shrink-0 object-contain;
+}
+.technology-mark[data-plate] {
+  @apply rounded-md;
+  padding: 2px;
+}
+.technology-mark[data-plate="light"] {
+  background: #f1f2f4;
+}
+.technology-mark[data-plate="dark"] {
+  background: #202123;
+}
+.technology-mark[data-mark="fallback"] {
+  @apply grid place-items-center rounded-md border border-line bg-panel text-[10px] font-medium text-muted;
+  font-family: "IBM Plex Mono", monospace;
+}
+.technology-mark[data-mark="fallback"] > svg {
+  width: 55%;
+  height: 55%;
+}
+.technology-badges .technology-mark[data-plate] {
+  padding: 1px;
+  border-radius: 3px;
 }
 .technology-tile > .technology-mark {
   @apply size-9;
@@ -506,8 +562,17 @@
 .botty-subtitle {
   @apply mt-2 max-w-[23ch] text-sm leading-snug font-medium;
 }
+.botty-illustration {
+  aspect-ratio: 3 / 2;
+}
 .botty-illustration img {
-  object-position: 64% center;
+  /* Crop out the wordmark at the left of the approved original. */
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 148%;
+  height: 100%;
+  object-position: right center;
 }
 .botty-highlights {
   @apply mt-3 flex flex-wrap gap-x-3 gap-y-2 text-xs text-muted;
@@ -575,23 +640,28 @@
 }
 
 @container editorial (min-width: 450px) {
-  .career-entry-copy,
-  .career-illustration {
-    grid-area: 1 / 1;
+  .career-entry {
+    grid-template-columns: minmax(0, 1fr) min(35%, 347px);
   }
   .career-entry-copy {
-    @apply relative;
-    width: 61%;
+    grid-area: 1 / 1;
   }
   .career-illustration {
-    @apply flex items-center justify-end justify-self-end;
-    width: min(48%, 347px);
+    @apply flex items-center justify-end;
+    grid-area: 1 / 2;
+  }
+  .career-missions {
+    grid-column: 1 / -1;
   }
   .career-illustration img {
     position: absolute;
     inset-inline-end: 0;
     height: min(100%, 119px);
-    mask-image: linear-gradient(90deg, transparent 28%, #000 58%);
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--image-edge-blend, 31%)
+    );
     object-position: right;
   }
   .career-illustration figcaption {
@@ -602,7 +672,14 @@
     grid-template-columns: minmax(0, 1fr) minmax(125px, 1fr);
   }
   .academic-banner img {
-    mask-image: linear-gradient(90deg, transparent, #000 30%);
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--image-edge-blend, 30%)
+    );
+  }
+  .academic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .technology-gallery {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -633,7 +710,11 @@
   }
   .profile-scene img {
     @apply absolute inset-0 h-full w-full;
-    mask-image: linear-gradient(90deg, transparent, #000 17%, #000);
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--image-edge-blend, 17%)
+    );
   }
   .profile-facts {
     grid-column: 1;
@@ -649,31 +730,33 @@
     align-self: center;
   }
   .botty-illustration {
+    aspect-ratio: auto;
     min-height: clamp(215px, 36cqb, 390px);
   }
   .botty-illustration img {
-    @apply absolute inset-0 h-full;
-    mask-image: linear-gradient(90deg, transparent 7%, #000 36%);
+    mask-image: linear-gradient(
+      90deg,
+      transparent 32%,
+      #000 var(--botty-edge-blend, 46%)
+    );
   }
 }
-@container editorial (min-width: 635px) and (max-height: 470px) {
+@container editorial (min-width: 550px) and (height < 475px) {
   .technology-gallery {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .technology-tile {
     min-height: clamp(72px, 22cqb, 96px);
   }
-  .technology-tile:has(> .technology-mark) .technology-tags,
-  .technology-tile:not(:has(> .technology-mark))
-    .technology-tags
-    span:last-child {
+  .technology-tile .technology-tags {
     display: none;
   }
+}
+@container editorial (min-width: 635px) and (max-height: 470px) {
   .profile-hero {
     min-height: min(345px, calc(100cqb - 34px));
   }
   .career-entry-copy {
-    width: 72%;
     padding-block: 7px;
   }
   .career-timeline {
@@ -686,12 +769,6 @@
   .career-entry .technology-badges li {
     padding-inline: 6px;
     font-size: 10px;
-  }
-  .career-illustration {
-    width: min(44%, 347px);
-  }
-  .career-illustration img {
-    mask-image: linear-gradient(90deg, transparent 38%, #000 65%);
   }
 }
 @container editorial (min-width: 680px) {
@@ -723,7 +800,11 @@
   }
   .stack-hero img {
     @apply h-full max-h-[162px] w-full object-cover;
-    mask-image: linear-gradient(90deg, transparent, #000 28%, #000);
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--image-edge-blend, 28%)
+    );
   }
   .stack-hero .editorial-title {
     font-size: clamp(25px, 4.4cqw, 45px);
@@ -776,14 +857,14 @@
   .career-intro img {
     width: min(100%, 429px);
     margin-inline: auto;
-    mask-image: linear-gradient(transparent, #000 22%);
+    mask-image: linear-gradient(transparent, #000 var(--image-edge-blend, 22%));
   }
   .compact-career-heading {
     display: none;
   }
-  .career-entry-copy {
+  .career-entry-copy,
+  .career-missions {
     @apply px-4;
-    width: 65%;
   }
   .academic-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -825,8 +906,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .academic-card {
-    @apply content-center px-6;
-    min-height: 132px;
+    @apply content-center px-5;
+    min-height: 114px;
+  }
+  .academic-marker {
+    @apply size-11;
+  }
+}
+@container editorial (width < 500px) or (height < 475px) {
+  [data-compact-preview="true"] .technology-preview-count {
+    display: inline;
+  }
+  [data-compact-preview="true"]
+    :is([data-featured="false"], .technology-full-count) {
+    display: none;
   }
 }
 @container editorial (max-width: 450px) {
