@@ -1,5 +1,5 @@
 import { Ellipsis, Maximize2, Minimize2, Plus, X } from "lucide-react";
-import type { DragEvent, KeyboardEvent } from "react";
+import { useRef, type DragEvent, type KeyboardEvent } from "react";
 import {
   widgetRegistry,
   isWidgetId,
@@ -7,6 +7,7 @@ import {
   type WidgetId,
 } from "./widget-registry";
 import type { PanelId } from "./workspace-layout";
+import { usePanelMotion } from "./panel-motion";
 
 const tabMime = "application/x-popbatman-tab";
 
@@ -16,6 +17,7 @@ export function tabId(id: WidgetId) {
 
 export function WorkspacePanel({
   index,
+  ready,
   tabs,
   active,
   opened,
@@ -29,6 +31,7 @@ export function WorkspacePanel({
   onReorder,
 }: {
   index: number;
+  ready: boolean;
   tabs: WidgetId[];
   active?: WidgetId;
   opened: WidgetId[];
@@ -43,6 +46,8 @@ export function WorkspacePanel({
 }) {
   const available = widgetIds.filter((id) => !opened.includes(id));
   const ExpandIcon = expanded ? Minimize2 : Maximize2;
+  const scope = useRef<HTMLElement>(null);
+  usePanelMotion(scope, ready, active, tabs.join(","));
 
   function receive(event: DragEvent, before?: WidgetId) {
     if (!event.dataTransfer.types.includes(tabMime)) return;
@@ -73,6 +78,8 @@ export function WorkspacePanel({
 
   return (
     <section
+      ref={scope}
+      data-flip-id={active ? `panel-${active}` : `panel-empty-${index}`}
       className="workspace-panel flex min-h-0 min-w-0 flex-col rounded-xl border border-line bg-panel"
       aria-label={`Panneau ${index + 1}`}
       onDragOver={(event) => {

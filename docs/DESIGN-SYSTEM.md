@@ -35,3 +35,20 @@ Les titres utilisent Space Grotesk, les commandes et les textes utilisent Inter.
 - Le module Architecture expose le diagramme React Flow et son alternative textuelle. Les interactions se limitent à ce panneau.
 
 Les trois originaux et leur comparaison avec le rendu sont réunis dans la [revue UX-004B](design/ux-004b/REVUE.md). Les itérations précédentes sont documentées dans les [archives UX-004](design/ux-004/README.md) et la [revue UX-003B](design/UX-003B.md).
+
+
+## Mouvement UX-005
+
+Les durées réutilisées, les amplitudes et les courbes sont regroupées dans `motion.ts`. Les déplacements éditoriaux accompagnent une activation de panneau et restent limités aux éléments déjà visibles. Les illustrations se stabilisent dans leur cadre UX-004B.
+
+| Mouvement | Durée | Effet |
+| --- | ---: | --- |
+| Première ouverture | 300 ms par panneau | 8 px et fondu, avec 45 ms entre panneaux. 435 ms pour quatre panneaux. |
+| Dispositions, agrandissement et restauration | 320 ms | Transformations Flip des panneaux conservés et fondu bref des entrants. |
+| Sidebar | 220 ms | Rail et panneaux sur ordinateur. Translation de 18 px et fondu sur mobile. |
+| Changement et édition d’onglets | 150 ms | Contenu entrant à 5 px de sa position finale. Fondu du bandeau à l’ajout, au déplacement ou à la fermeture. |
+| Titres, cartes, logos et badges | 235 ms par élément | Translation de 7 px et fondu. Jusqu’à 12 cartes visibles avec un pas de 18 ms, pour 448 ms au maximum. |
+| Illustrations, frise et flux | 280, 320 et 290 ms | Stabilisation de l’image depuis un agrandissement de 2,5 %, tracé de la frise et opacité des connexions. |
+| Couleurs des contrôles et surfaces | 150 ms | Transition CSS des couleurs. Le contour de focus s’affiche immédiatement. |
+
+Les transitions utilisent principalement `power2.out`. Les transformations de disposition utilisent `power2.inOut`. En mode mouvement réduit, la disposition et le contenu finaux sont visibles immédiatement. Les [enregistrements Playwright et la comparaison finale](design/ux-005/REVUE.md) documentent le résultat.

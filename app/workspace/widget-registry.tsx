@@ -53,7 +53,11 @@ function Presentation() {
       <header className="profile-hero">
         <figure className="profile-scene">
           <EditorialImage id="parcours-montagne" />
-          <span className="profile-monogram" aria-hidden="true">
+          <span
+            className="profile-monogram"
+            data-motion="item"
+            aria-hidden="true"
+          >
             {profile.initials}
             <span>.</span>
           </span>
@@ -61,7 +65,7 @@ function Presentation() {
         </figure>
         <div className="profile-copy">
           <p className="editorial-eyebrow">Profil</p>
-          <h1 className="editorial-title">
+          <h1 className="editorial-title" data-motion="title">
             {copy.title} <span aria-hidden="true">/</span>
           </h1>
           <p className="profile-positioning">
@@ -85,7 +89,7 @@ function Presentation() {
           {positioning.map(({ entity, copy }, index) => {
             const Icon = profileIcons[index];
             return (
-              <li key={entity.id}>
+              <li key={entity.id} data-motion="item">
                 {Icon && <Icon size={15} aria-hidden="true" />}
                 {copy.title}
               </li>
@@ -128,7 +132,7 @@ function Availability() {
       <ModuleHeading icon={CalendarDays} title={copy.title} />
       <dl className="editorial-facts">
         {availabilityFacts.map(({ title, values, Icon }) => (
-          <div key={title} className="editorial-card">
+          <div key={title} className="editorial-card" data-motion="item">
             <dt>
               <Icon size={20} aria-hidden="true" />
               {title}
@@ -166,7 +170,7 @@ function Interests() {
       <ModuleHeading icon={Heart} title="Centres d’intérêt" />
       <ul className="editorial-facts" aria-label="Centres d’intérêt">
         {publishedEntries("interest", "fr").map(({ entity, copy }) => (
-          <li key={entity.id} className="editorial-card">
+          <li key={entity.id} className="editorial-card" data-motion="item">
             <h3>{copy.title}</h3>
             {copy.paragraphs?.map((text) => (
               <p key={text}>{text}</p>
@@ -185,7 +189,7 @@ function Expertise() {
       <ModuleHeading icon={Target} title="Expertises" />
       <ul className="editorial-facts" aria-label="Expertises professionnelles">
         {publishedEntries("expertise", "fr").map(({ entity, copy }) => (
-          <li key={entity.id} className="editorial-card">
+          <li key={entity.id} className="editorial-card" data-motion="item">
             <h3>{copy.title}</h3>
             <p className="editorial-count">{autonomyLevels[entity.level]}</p>
             {copy.paragraphs?.map((text) => (

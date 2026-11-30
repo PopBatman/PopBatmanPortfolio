@@ -36,6 +36,7 @@ export function EditorialImage({
       style={{ maxWidth: width, maxHeight: height }}
       className={className}
       data-editorial={id}
+      data-motion="image"
     />
   );
 }
@@ -76,7 +77,7 @@ export function ModuleHeading({
   children?: ReactNode;
 }) {
   return (
-    <header className="module-heading">
+    <header className="module-heading" data-motion="title">
       <h2>
         <Icon size={22} aria-hidden="true" />
         {title}

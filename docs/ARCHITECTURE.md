@@ -23,7 +23,7 @@ Contenus versionnés + composants React
 | Design | Tailwind CSS | Styles et responsive cohérents |
 | UI | shadcn/ui, Lucide au besoin | Ne copier/installer que les composants utilisés |
 | Contenus | Markdown/MDX versionné | Études de cas révisables sans CMS ; MDX uniquement si utile |
-| Animation | CSS d'abord, Motion si nécessaire | Limiter le JS et respecter prefers-reduced-motion |
+| Animation | CSS, GSAP et Flip (#57) | Animer après l’hydratation et respecter la préférence de mouvement |
 | Dépendances | npm + lockfile, Node LTS épinglé au bootstrap | Build reproductible |
 | Tests | ESLint, TypeScript, Playwright ; Vitest pour logique testable | Tests utiles, pas de couverture artificielle |
 | Publication | GitHub Pages si éligible | Pas de serveur à maintenir |
@@ -59,6 +59,16 @@ Les composants lisent le même catalogue typé. Les relations donnent des réfé
 Les panneaux sont des conteneurs CSS interrogeables en largeur et en hauteur. Ils proposent une synthèse en espace réduit, une composition enrichie sur un panneau large et un flux vertical sur mobile. Les missions, formations et développements de Botty restent accessibles par défilement interne. Les textes et les images n’ouvrent pas de fiche secondaire.
 
 Le dossier `public/assets/editorial/ux-004b/` est servi localement sous le préfixe de l’export. Les planches originales, le manifeste et la [revue graphique](design/ux-004b/REVUE.md) restent dans la documentation.
+
+### Couche de mouvement UX-005
+
+`workspace-motion.ts` relève les panneaux avec Flip avant une commande de disposition, d’agrandissement ou de sidebar. Après le commit React, les instances du panneau sont rapprochées par un `data-flip-id` dérivé du module actif. Le navigateur calcule la grille finale une fois et Flip interpole les transformations. Les panneaux entrants ont un fondu bref. Les commandes Zustand et les touches du workspace appliquent leurs mises à jour immédiatement.
+
+`panel-motion.ts` observe l’activation et l’ordre des onglets du panneau courant. Il utilise les repères `data-motion` du contenu visible. Les données de la galerie, les nœuds de React Flow et les interactions des modules restent gérés localement. Le mouvement d’architecture s’applique à l’opacité du calque de connexions via une propriété CSS du conteneur.
+
+`useGSAP` et `gsap.matchMedia` bornent la durée de vie des effets. Le relevé Flip des commandes utilise `contextSafe`. Le nettoyage ramène explicitement Flip à la géométrie cible avant de l’arrêter. Les contextes restaurent les styles des révélations au changement de cible et au démontage. Une nouvelle commande ou un resize peut terminer une transition en cours. Le passage à la préférence réduite termine immédiatement les transitions et les révélations déjà lancées. Réactiver le mouvement sur la même vue ne rejoue pas les effets précédents.
+
+Sur mobile, la sidebar fermée est masquée et inerte. En fermeture, seul le calque déjà rendu reste brièvement visible. Les commandes et le focus restent disponibles sur le workspace. Le mouvement ne fait pas partie du store ni de l’instantané Zustand.
 
 ### Contenus et architectures interactives — atelier éditorial
 
