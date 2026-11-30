@@ -9,6 +9,7 @@ const contentTypes = {
   ".css": "text/css",
   ".js": "text/javascript",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
   ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2",
 };

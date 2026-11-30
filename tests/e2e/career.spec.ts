@@ -1,148 +1,107 @@
 import { expect, test } from "@playwright/test";
 
-test("orders all experiences and opens detailed and concise career records", async ({
+test("renders five chronological experiences and their approved missions in place", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1672, height: 941 });
   await page.goto("./");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
   );
-  const timeline = page.locator('[data-widget="experiences"]');
-  const career = timeline.getByRole("list", {
-    name: "Expériences professionnelles",
+  const panel = page.locator('[data-widget="experiences"]');
+  const timeline = panel.getByRole("list", {
+    name: "Chronologie des expériences",
   });
-  await expect(career.getByRole("button")).toHaveCount(5);
-  for (const [index, title] of [
+  await expect(timeline.getByRole("heading", { level: 3 })).toHaveText([
     "Gendarmerie nationale",
     "Armée de l’air et de l’espace",
     "Elée",
     "VITIS",
     "LeasePlan",
-  ].entries()) {
-    await expect(career.getByRole("button").nth(index)).toHaveAccessibleName(
-      title,
-    );
-  }
+  ]);
+  const experience = timeline.getByRole("article");
+  await expect(
+    experience.first().getByText("2025 – Aujourd’hui"),
+  ).toBeVisible();
+  await expect(
+    experience.nth(1).getByText("Ingénieur R&D / Officier sous contrat"),
+  ).toBeVisible();
+  await expect(
+    experience.nth(1).getByText("Django REST Framework", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    experience.nth(2).getByText(/rôle informel de référent frontend/),
+  ).toBeVisible();
+  await expect(
+    experience.nth(3).getByText("Alternance puis CDD"),
+  ).toBeVisible();
+  await expect(
+    experience.last().getByText("Stage puis alternance"),
+  ).toBeVisible();
+  await expect(
+    experience.last().getByText("JHipster", { exact: true }),
+  ).toBeVisible();
+  await expect(timeline.getByRole("button")).toHaveCount(0);
 
-  const gendarmerie = timeline.getByRole("button", {
-    name: "Gendarmerie nationale",
-  });
-  await gendarmerie.press("Enter");
-  const detail = timeline.locator(".consultation-detail");
-  await expect(
-    detail.getByRole("heading", { name: "Gendarmerie nationale" }),
-  ).toBeFocused();
-  await expect(
-    detail.getByText("Ingénieur logiciel", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    detail.getByText("2025 – Aujourd’hui", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    detail.getByText("Contribution informelle au pilotage technique."),
-  ).toBeVisible();
-  await expect(
-    detail.getByRole("heading", { name: "Pratiques agentiques" }),
-  ).toBeVisible();
-  await detail.getByRole("button", { name: "IA agentique" }).click();
-  const expertise = page.locator(
-    '[data-widget="expertises"] .consultation-detail',
+  await page.getByRole("button", { name: "Solo", exact: true }).click();
+  await page.getByRole("tab", { name: "Expériences", exact: true }).click();
+  const intro = panel.locator(".career-intro").getByRole("heading");
+  await expect(intro).toBeInViewport();
+  expect(await intro.evaluate((element) => element.scrollWidth)).toBe(
+    await intro.evaluate((element) => element.clientWidth),
   );
   await expect(
-    expertise.getByRole("heading", { name: "IA agentique" }),
-  ).toBeFocused();
-  await expect(
-    detail.getByRole("heading", { name: "Gendarmerie nationale" }),
-  ).toBeVisible();
-  await detail.getByRole("button", { name: "Retour à la liste" }).click();
-  await expect(detail).toHaveCount(0);
-  await expect(gendarmerie).toBeFocused();
-
-  const army = timeline.getByRole("button", {
-    name: "Armée de l’air et de l’espace",
-  });
-  await army.press("Enter");
-  await expect(
-    detail.getByRole("heading", { name: "Armée de l’air et de l’espace" }),
+    panel.getByRole("heading", { name: "Missions et contributions" }),
   ).toBeVisible();
   await expect(
-    detail.getByText("Ingénieur R&D / Officier sous contrat"),
+    panel.getByText("Contribution informelle au pilotage technique."),
   ).toBeVisible();
-  await expect(detail.getByText(/unique développeur/)).toBeVisible();
   await expect(
-    detail.getByText("Django REST Framework", { exact: true }),
+    panel.getByText(
+      "Rédaction des spécifications fonctionnelles et techniques.",
+    ),
   ).toBeVisible();
-  await detail.getByRole("button", { name: "Retour à la liste" }).click();
-  await expect(detail).toHaveCount(0);
-  await expect(army).toBeFocused();
-
-  const elee = timeline.getByRole("button", { name: "Elée" });
-  await elee.press("Enter");
-  await expect(detail.getByRole("heading", { name: "Elée" })).toBeVisible();
-  await expect(detail.getByText("2021", { exact: true })).toBeVisible();
-  await expect(
-    detail.getByText(/rôle informel de référent frontend/),
-  ).toBeVisible();
-  await detail.getByRole("button", { name: "Retour à la liste" }).click();
-  await expect(detail).toHaveCount(0);
-  await expect(elee).toBeFocused();
-  const vitis = timeline.getByRole("button", { name: "VITIS" });
-  await vitis.press("Enter");
-  await expect(detail.getByRole("heading", { name: "VITIS" })).toBeVisible();
-  await expect(detail.getByText("Alternance puis CDD")).toBeVisible();
-  await detail.getByRole("button", { name: "Retour à la liste" }).click();
-  await expect(detail).toHaveCount(0);
-  await expect(vitis).toBeFocused();
-  const leaseplan = timeline.getByRole("button", { name: "LeasePlan" });
-  await leaseplan.press("Enter");
-  await expect(
-    detail.getByRole("heading", { name: "LeasePlan" }),
-  ).toBeVisible();
-  await expect(detail.getByText("Stage puis alternance")).toBeVisible();
-  await expect(detail.getByText("JHipster", { exact: true })).toBeVisible();
-  await detail.getByRole("button", { name: "Retour à la liste" }).click();
-  await expect(detail).toHaveCount(0);
-  await expect(leaseplan).toBeFocused();
 });
 
-test("adds the education and interests widgets on mobile without horizontal overflow", async ({
+test("shows the four education entries and lets visitors scroll to every experience at 390px", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 760 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("./");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
   );
-  const add = page
-    .locator(".workspace-panel")
-    .locator("summary[aria-label='Ajouter un module']");
+  await page.getByRole("tab", { name: "Expériences", exact: true }).click();
+  const experience = page.locator('[data-widget="experiences"]');
+  await experience
+    .getByRole("heading", { name: "LeasePlan" })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    experience.getByRole("heading", { name: "LeasePlan" }),
+  ).toBeInViewport();
+  expect(await experience.evaluate((panel) => panel.scrollTop)).toBeGreaterThan(
+    0,
+  );
   await page.getByRole("tab", { name: "Formations", exact: true }).click();
   const education = page.locator('[data-widget="formations"]');
-  await expect(education.getByRole("listitem")).toHaveCount(4);
-  await expect(education.getByText("Apprentissage autodidacte")).toBeVisible();
-  const degree = education.getByRole("button", { name: "BTS SIO" });
-  await degree.click();
-  const detail = education.locator(".consultation-detail");
-  await expect(detail.getByText("IMCP", { exact: true })).toBeVisible();
-  await expect(detail.getByText("2015 – 2017")).toBeVisible();
-  await detail.getByRole("button", { name: "Retour à la liste" }).click();
-  await expect(degree).toBeFocused();
-  await add.click();
-  await page
-    .getByRole("button", { name: "Centres d’intérêt", exact: true })
-    .click();
-  const interests = page.locator('[data-widget="interets"]');
-  await expect(interests.getByRole("listitem")).toHaveText([
-    "Tennis et engagement associatif",
-    "Finance",
-    "Intelligence artificielle",
-    "Nouvelles technologies",
-    "Culture fantastique et Le Seigneur des anneaux",
+  await expect(education.getByRole("article")).toHaveCount(4);
+  await expect(education.getByRole("heading", { level: 3 })).toHaveText([
+    "Mastère Expert Digital Marketing",
+    "Mastère Chef de projet digital",
+    "BTS SIO",
+    "Apprentissage autodidacte",
   ]);
+  await expect(
+    education.getByText("Digital School of Paris", { exact: true }),
+  ).toHaveCount(2);
+  await expect(education.getByText("IMCP", { exact: true })).toBeVisible();
+  await expect(
+    education.getByText("2015 – 2017", { exact: true }),
+  ).toBeVisible();
+  await expect(education.getByRole("button")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    375,
+    390,
   );
 });

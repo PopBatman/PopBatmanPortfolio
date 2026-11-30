@@ -12,7 +12,6 @@ import {
   Sun,
 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ContentNavigation } from "./content-navigation";
 import {
   homePanel,
   panelIds,
@@ -22,7 +21,7 @@ import {
 } from "./workspace-layout";
 import { tabId, WorkspacePanel } from "./workspace-panel";
 import { widgetRegistry, type WidgetId } from "./widget-registry";
-import { PortfolioMark } from "./module-visuals";
+import { EditorialImage, PortfolioMark } from "./module-visuals";
 import { useWorkspaceStore } from "./workspace-store";
 
 const layoutOptions = [
@@ -101,14 +100,14 @@ export function WorkspaceShell() {
     });
   }
 
-  function openShortcut(id: WidgetId, focusTab = true) {
+  function openShortcut(id: WidgetId) {
     const panel = panelFor(id);
     const index = groups.findIndex((group) => group.includes(panel));
     useWorkspaceStore.getState().open(id, panel);
     activate(id, index);
     if (expanded !== null) setExpanded(index);
     setMobileMenu(false);
-    if (focusTab) revealTab(id);
+    revealTab(id);
   }
 
   function setLayout(next: Preset) {
@@ -217,6 +216,11 @@ export function WorkspaceShell() {
                 </div>
               ))}
             </nav>
+            {desktop && !preferences.sidebarCollapsed && (
+              <div className="sidebar-scene" aria-hidden="true">
+                <EditorialImage id="montagne-sidebar" />
+              </div>
+            )}
             {desktop && (
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2">
                 {!preferences.sidebarCollapsed && (
@@ -244,77 +248,74 @@ export function WorkspaceShell() {
             )}
           </aside>
         )}
-        <ContentNavigation showModule={(id) => openShortcut(id, false)}>
-          <main
-            className={`workspace-grid grid min-h-0 min-w-0 flex-1 gap-3 p-2.5 md:p-4 ${expandedPanel === null && desktop ? `layout-${mode}` : ""}`}
-            aria-label="Vue d’ensemble du portfolio"
-          >
-            {groups.map((group, index) => {
-              if (expandedPanel !== null && expandedPanel !== index)
-                return null;
-              const tabs = group.flatMap((panel) => panels[panel]);
-              const chosen = active[keyFor(index)];
-              const selected = tabs.includes(chosen) ? chosen : tabs[0];
-              return (
-                <WorkspacePanel
-                  key={keyFor(index)}
-                  index={index}
-                  tabs={tabs}
-                  active={selected}
-                  opened={opened}
-                  expanded={expandedPanel === index}
-                  destinations={groups.map(
-                    (_, destination) => destination as PanelId,
-                  )}
-                  onActivate={(id) => activate(id, index)}
-                  onOpen={(id) => {
-                    useWorkspaceStore.getState().open(id, group.at(-1)!);
-                    activate(id, index);
-                    revealTab(id);
-                  }}
-                  onClose={(id) => {
-                    const next =
-                      tabs[tabs.indexOf(id) + 1] ?? tabs[tabs.indexOf(id) - 1];
-                    useWorkspaceStore.getState().close(id);
-                    if (id === selected && next) activate(next, index);
-                    if (next)
-                      revealTab(id === selected ? next : (selected ?? next));
-                    else
-                      requestAnimationFrame(() =>
-                        document.getElementById(`add-module-${index}`)?.focus(),
-                      );
-                  }}
-                  onExpand={() =>
-                    setExpanded(expandedPanel === index ? null : index)
-                  }
-                  onMove={(id, before, destination = index as PanelId) => {
-                    useWorkspaceStore
-                      .getState()
-                      .move(
-                        id,
-                        before ? panelFor(before) : groups[destination].at(-1)!,
-                        before,
-                      );
-                    activate(id, destination);
-                    if (expandedPanel !== null) setExpanded(destination);
-                    revealTab(id);
-                  }}
-                  onReorder={(id, step) => {
-                    const position = tabs.indexOf(id);
-                    if (position + step < 0 || position + step >= tabs.length)
-                      return;
-                    const neighbor = tabs[position + step];
-                    const before = step === -1 ? neighbor : tabs[position + 2];
-                    useWorkspaceStore
-                      .getState()
-                      .move(id, panelFor(neighbor), before);
-                    revealTab(id);
-                  }}
-                />
-              );
-            })}
-          </main>
-        </ContentNavigation>
+        <main
+          className={`workspace-grid grid min-h-0 min-w-0 flex-1 gap-3 p-2.5 md:p-4 ${expandedPanel === null && desktop ? `layout-${mode}` : ""}`}
+          aria-label="Vue d’ensemble du portfolio"
+        >
+          {groups.map((group, index) => {
+            if (expandedPanel !== null && expandedPanel !== index) return null;
+            const tabs = group.flatMap((panel) => panels[panel]);
+            const chosen = active[keyFor(index)];
+            const selected = tabs.includes(chosen) ? chosen : tabs[0];
+            return (
+              <WorkspacePanel
+                key={keyFor(index)}
+                index={index}
+                tabs={tabs}
+                active={selected}
+                opened={opened}
+                expanded={expandedPanel === index}
+                destinations={groups.map(
+                  (_, destination) => destination as PanelId,
+                )}
+                onActivate={(id) => activate(id, index)}
+                onOpen={(id) => {
+                  useWorkspaceStore.getState().open(id, group.at(-1)!);
+                  activate(id, index);
+                  revealTab(id);
+                }}
+                onClose={(id) => {
+                  const next =
+                    tabs[tabs.indexOf(id) + 1] ?? tabs[tabs.indexOf(id) - 1];
+                  useWorkspaceStore.getState().close(id);
+                  if (id === selected && next) activate(next, index);
+                  if (next)
+                    revealTab(id === selected ? next : (selected ?? next));
+                  else
+                    requestAnimationFrame(() =>
+                      document.getElementById(`add-module-${index}`)?.focus(),
+                    );
+                }}
+                onExpand={() =>
+                  setExpanded(expandedPanel === index ? null : index)
+                }
+                onMove={(id, before, destination = index as PanelId) => {
+                  useWorkspaceStore
+                    .getState()
+                    .move(
+                      id,
+                      before ? panelFor(before) : groups[destination].at(-1)!,
+                      before,
+                    );
+                  activate(id, destination);
+                  if (expandedPanel !== null) setExpanded(destination);
+                  revealTab(id);
+                }}
+                onReorder={(id, step) => {
+                  const position = tabs.indexOf(id);
+                  if (position + step < 0 || position + step >= tabs.length)
+                    return;
+                  const neighbor = tabs[position + step];
+                  const before = step === -1 ? neighbor : tabs[position + 2];
+                  useWorkspaceStore
+                    .getState()
+                    .move(id, panelFor(neighbor), before);
+                  revealTab(id);
+                }}
+              />
+            );
+          })}
+        </main>
       </div>
     </div>
   );

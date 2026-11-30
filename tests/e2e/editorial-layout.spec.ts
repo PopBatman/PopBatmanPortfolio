@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const viewport of [
   { width: 1440, height: 900 },
+  { width: 1672, height: 941 },
   { width: 1920, height: 1080 },
   { width: 390, height: 844 },
 ]) {
@@ -42,3 +43,21 @@ for (const viewport of [
     }
   });
 }
+
+test("fits the twelve featured cards into the reference four-zone stack panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1672, height: 941 });
+  await page.goto("./");
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const gallery = page
+    .locator('[data-widget="stack"]')
+    .getByRole("list", { name: "Technologies du catalogue" });
+  for (const card of (await gallery.getByRole("listitem").all()).slice(0, 12)) {
+    await expect(card).toBeInViewport({ ratio: 0.98 });
+  }
+});
