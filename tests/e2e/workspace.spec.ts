@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function desktop(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -111,7 +111,7 @@ test("scrolls the focused and restored Solo tabs into view on narrow desktop", a
 }) => {
   await page.setViewportSize({ width: 960, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",

@@ -4,7 +4,7 @@ test("presents the Botty case directly with conceptual imagery and the approved 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -54,7 +54,7 @@ test("interacts with the graph on its own tab at 390px, including the keyboard a
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",

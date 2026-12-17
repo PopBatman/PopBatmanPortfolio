@@ -4,7 +4,7 @@ test("renders five chronological experiences and their approved missions in plac
   page,
 }) => {
   await page.setViewportSize({ width: 1672, height: 941 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -90,7 +90,7 @@ test("shows the four education entries and lets visitors scroll to every experie
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",

@@ -6,7 +6,7 @@ test("migrates v1 tabs and preferences, then restores v2 after reload", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await page.evaluate(
     (key) =>
       localStorage.setItem(
@@ -72,7 +72,7 @@ test("migrates v1 tabs and preferences, then restores v2 after reload", async ({
 test("preserves usable defaults for invalid storage and works without localStorage", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./bureau/");
   await page.evaluate((key) => localStorage.setItem(key, "{broken"), key);
   await page.reload();
   await expect(page.locator(".workspace")).toHaveAttribute(

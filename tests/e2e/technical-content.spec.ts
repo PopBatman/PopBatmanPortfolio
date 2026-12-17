@@ -5,7 +5,7 @@ test("filters all approved technologies locally and retains their relations as t
   baseURL,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -85,7 +85,7 @@ test("preserves the Stack catalogue and filters across the four presets and a mo
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -130,7 +130,7 @@ test("shows expertise, levels and all transversal skills without descriptive con
   page,
 }) => {
   await page.setViewportSize({ width: 1672, height: 941 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",

@@ -4,7 +4,7 @@ test("keeps filtering and graph interactions independent of other panels and sto
   page,
 }) => {
   await page.setViewportSize({ width: 1672, height: 941 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -46,7 +46,7 @@ test("renders profile, availability, contact and interests as autonomous modules
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -107,7 +107,7 @@ test("uses the compact profile summaries and gives the full story priority in So
   page,
 }) => {
   await page.setViewportSize({ width: 1672, height: 941 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",

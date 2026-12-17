@@ -10,7 +10,7 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("./");
+    await page.goto("./bureau/");
     const workspace = page.locator(".workspace");
     await expect(workspace).toHaveAttribute("data-ready", "true");
     await page.evaluate(() => document.fonts.ready);
@@ -48,7 +48,7 @@ test("fits the twelve featured cards into the reference four-zone stack panel", 
   page,
 }) => {
   await page.setViewportSize({ width: 1672, height: 941 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
