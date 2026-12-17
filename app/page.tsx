@@ -20,7 +20,6 @@ export default function HomePage() {
   );
   const projects = publishedEntries("project", "fr");
   const education = publishedEntries("education", "fr");
-  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   return (
     <Retro
       pages={[
@@ -76,7 +75,6 @@ export default function HomePage() {
                   ))}
                 </details>
               ))}
-              <a href={base + "/bureau/"}>Explorer ma stack dans le bureau</a>
             </>
           ),
         },
@@ -93,11 +91,6 @@ export default function HomePage() {
                   ))}
                 </section>
               ))}
-              <p>
-                <a href={base + "/bureau/"}>
-                  Explorer le dossier Botty dans le bureau
-                </a>
-              </p>
               <a href="https://github.com/PopBatman">Mes dépôts sur GitHub</a>
             </>
           ),

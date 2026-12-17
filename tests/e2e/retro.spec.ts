@@ -26,6 +26,7 @@ for (const width of [390, 1280]) {
     for (const label of await links.allTextContents()) {
       await page.getByText(label.trim(), { exact: true }).first().click();
       await expect(page.locator("article h1")).toHaveText(label.trim());
+      await expect(page.locator('a[href*="/bureau"]')).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(width);
@@ -41,7 +42,24 @@ for (const width of [390, 1280]) {
     await expect(page.getByText("<b>Salut</b>")).toBeVisible();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(page.locator("main")).toHaveClass(/still/);
-    await page.getByText("Version bureau").click();
-    await expect(page.locator(".workspace")).toBeVisible();
   });
 }
+test("exports only the retro portfolio", async ({ request, page }) => {
+  expect((await request.get("./bureau/")).status()).toBe(404);
+  expect((await request.get("./.nojekyll")).ok()).toBe(true);
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page).toHaveTitle(/Paul sur le Web/);
+  if (process.env.PORTFOLIO_PREVIEW_ENABLED === "true") {
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, nofollow",
+    );
+  } else {
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  }
+  await expect(page.locator("output")).toHaveText("000001");
+  await expect(page.locator('a[href*="/bureau"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(page.locator("main")).toHaveClass(/still/);
+});

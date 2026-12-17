@@ -128,18 +128,13 @@ export function Retro({ pages }: { pages: Page[] }) {
           </button>
         </footer>
         <address>Retour au 1er juillet 1995</address>
-        <aside>
-          <a href={base + "/bureau/"}>Version bureau</a>
-          {reduced !== "true" && (
-            <>
-              {" "}
-              ·{" "}
-              <button className="toggle" onClick={() => setStop(!stop)}>
-                {stop ? "Relancer" : "Pause"}
-              </button>
-            </>
-          )}
-        </aside>
+        {reduced !== "true" && (
+          <aside>
+            <button className="toggle" onClick={() => setStop(!stop)}>
+              {stop ? "Relancer" : "Pause"}
+            </button>
+          </aside>
+        )}
       </div>
     </main>
   );

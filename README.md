@@ -56,7 +56,6 @@ Le développement passe par une branche de tâche, une PR et une validation huma
 
 La racine présente le portfolio rétro. Les rubriques utilisent des fragments
 d’URL (par exemple `#cv`), compatibles avec le préfixe GitHub Pages.
-Le lien « Version bureau » conserve le tableau de bord sous `bureau/`.
 Les données du livre d’or et le compteur restent dans le navigateur.
 Le CV s’imprime à partir des informations publiques du catalogue.
 Le bouton Pause et le réglage de réduction des animations du système
