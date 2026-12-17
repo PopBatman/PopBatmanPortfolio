@@ -1,0 +1,340 @@
+.retro {
+  isolation: isolate;
+  min-height: 100svh;
+  padding: 3vh 0;
+  line-height: normal;
+  margin: 0;
+  background: #000;
+  color: white;
+  font:
+    clamp(18px, 2.1vw, 25px) "Times New Roman",
+    serif;
+  #sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  i {
+    position: absolute;
+    color: #cdf;
+    text-shadow: 0 0 4px #148aff;
+    animation: shine 3s alternate infinite;
+  }
+  &.still * {
+    animation-play-state: paused !important;
+  }
+  .wrap {
+    width: min(92%, 1130px, 116vh);
+    margin: 0 auto;
+    text-align: center;
+    container-type: inline-size;
+  }
+  .sprite {
+    display: inline-block;
+    background-image: var(--sheet);
+    background-repeat: no-repeat;
+    vertical-align: middle;
+  }
+  .logo {
+    width: 93%;
+    aspect-ratio: 1236/137;
+    background-size: 117.15% auto;
+    background-position: 57% 3.58%;
+  }
+  header {
+    font-weight: bold;
+    font-size: 3.58cqw;
+  }
+  header div {
+    margin-top: 1cqw;
+  }
+  hr {
+    border: none;
+    height: 1cqw;
+    background: linear-gradient(90deg, #f0f, red, #ff0, lime, cyan, blue, #f0f);
+    margin: 2cqw 0;
+  }
+  #home {
+    display: grid;
+    grid-template-columns: 45% 55%;
+    align-items: center;
+  }
+  button,
+  input,
+  textarea {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  #earth {
+    background: none;
+    border: none;
+    padding: 0;
+    width: 88%;
+    margin: auto;
+    line-height: 0;
+    border-radius: 100%;
+  }
+  canvas {
+    width: 100%;
+    image-rendering: pixelated;
+  }
+  h1,
+  h2,
+  b,
+  h3 {
+    color: yellow;
+  }
+  h1 {
+    font-weight: bold;
+    font-size: 4.05cqw;
+    margin: 0 0 1.4cqw;
+  }
+  a,
+  summary,
+  .link {
+    color: cyan;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+  }
+  a:hover,
+  summary:hover,
+  .link:hover {
+    color: yellow;
+  }
+  :focus-visible {
+    outline: 2px dashed yellow;
+    outline-offset: 3px;
+  }
+  nav {
+    text-align: left;
+    padding-left: 7cqw;
+    font-size: 3.55cqw;
+    line-height: 1.42;
+  }
+  nav a {
+    display: block;
+    width: fit-content;
+  }
+  nav a:before {
+    content: "";
+    width: 0.8em;
+    height: 0.9em;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    font-size: 0.76em;
+    display: inline-block;
+    margin-right: 2.5cqw;
+  }
+  nav a:hover:before {
+    transform: translateX(0.3em);
+  }
+  .new {
+    width: 2.6em;
+    aspect-ratio: 120/72;
+    background-size: 1206.66% auto;
+    background-position: 81.1% 58%;
+    animation: retroBadge 1.8s steps(2) infinite alternate;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-size: 3cqw;
+    font-weight: bold;
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+  footer span {
+    font: bold 0.8em monospace;
+  }
+  output {
+    color: lime;
+    background: black;
+    letter-spacing: 0.18em;
+    border: 0.17em ridge silver;
+    padding: 0 0.2em;
+    font-size: 1.23em;
+  }
+  .mail {
+    width: 2.25em;
+    aspect-ratio: 90/57;
+    background-size: 1609% auto;
+    background-position: 7.88% 86.3%;
+  }
+  footer a:hover .mail {
+    transform: rotate(-12deg) translateY(-4px);
+  }
+  .link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: white;
+    text-decoration: none;
+  }
+  .wire {
+    width: 2em;
+    aspect-ratio: 78/65;
+    background-size: 1856% auto;
+    background-position: 79% 86.4%;
+  }
+  address {
+    margin: 2cqw;
+    font-size: max(16px, 2.6cqw);
+  }
+  article {
+    text-align: left;
+    max-width: 820px;
+    margin: auto;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  article h2 {
+    text-align: center;
+    margin: 0.45em;
+  }
+  article p,
+  details {
+    margin: 0.75em 0;
+  }
+  article section {
+    border-top: 1px dotted #579;
+    padding: 0.5em 0;
+  }
+  input,
+  textarea {
+    display: block;
+    width: 100%;
+    margin: 0.3em 0 0.6em;
+    border: 4px inset silver;
+  }
+  article button {
+    background: silver;
+    border: 4px outset #ddd;
+    color: black;
+  }
+  article button:active {
+    border-style: inset;
+  }
+  aside {
+    font-size: 0.8em;
+    color: #cdf;
+  }
+  small {
+    display: block;
+    margin: 1em 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 700px) {
+    .wrap {
+      width: 94%;
+    }
+    header {
+      font-size: 5cqw;
+    }
+    #home {
+      display: block;
+    }
+    #earth {
+      width: min(53cqw, 26vh);
+    }
+    h1 {
+      font-weight: bold;
+      font-size: 6.5cqw;
+    }
+    nav {
+      font-size: 6.6cqw;
+      padding-left: 16cqw;
+      line-height: 1.55;
+    }
+    footer {
+      font-size: 5cqw;
+    }
+    footer span {
+      font-size: 0.73em;
+    }
+    hr {
+      margin: 3cqw 0;
+    }
+    .logo {
+      width: 100%;
+    }
+    article {
+      padding: 0 0.5em;
+    }
+  }
+
+  button {
+    cursor: pointer;
+  }
+  h3 {
+    font-weight: bold;
+    margin: 0.6em 0;
+  }
+  article h1 {
+    text-align: center;
+    margin: 1rem 0;
+    font-size: clamp(28px, 5cqw, 48px);
+  }
+  input,
+  textarea {
+    background: white;
+    color: black;
+    padding: 0.25em;
+  }
+  .toggle {
+    color: cyan;
+    text-decoration: underline;
+  }
+  @media print {
+    background: white;
+    color: black;
+    padding: 0;
+    #sky,
+    header,
+    hr,
+    footer,
+    aside,
+    address,
+    button,
+    a,
+    small {
+      display: none;
+    }
+    .wrap,
+    article {
+      width: 100%;
+      max-width: none !important;
+      font-size: 11pt;
+    }
+    b,
+    h3,
+    h1 {
+      color: black;
+    }
+    section {
+      break-inside: avoid;
+    }
+  }
+}
+@keyframes shine {
+  from {
+    opacity: 0.24;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes retroBadge {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}

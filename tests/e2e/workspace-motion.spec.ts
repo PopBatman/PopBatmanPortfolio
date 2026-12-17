@@ -73,7 +73,7 @@ async function settled(page: Page) {
 async function open(page: Page, width = 1672) {
   await page.setViewportSize({ width, height: width === 390 ? 844 : 941 });
   await observeMotion(page);
-  await page.goto("./");
+  await page.goto("./bureau/");
   const workspace = page.locator(".workspace");
   await expect(workspace).toHaveAttribute("data-ready", "true");
   return workspace;

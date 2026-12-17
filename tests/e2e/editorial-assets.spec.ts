@@ -40,7 +40,7 @@ test("uses the exact nine kit images in visible module positions on the static e
   baseURL,
 }) => {
   await page.setViewportSize({ width: 1672, height: 941 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",

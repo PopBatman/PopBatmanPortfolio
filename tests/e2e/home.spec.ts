@@ -16,7 +16,7 @@ test("serves the static dashboard and its local fonts", async ({
     }
   });
 
-  expect((await page.goto("./"))?.status()).toBe(200);
+  expect((await page.goto("./bureau/"))?.status()).toBe(200);
   await expect(page).toHaveTitle("PopBatman Portfolio");
   const robots = page.locator('meta[name="robots"]');
   if (process.env.PORTFOLIO_PREVIEW_ENABLED === "true") {
@@ -51,7 +51,7 @@ test("serves the static dashboard and its local fonts", async ({
 
 test("supports keyboard sidebar controls and both themes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await page.goto("./bureau/");
   const workspace = page.locator(".workspace");
   await expect(workspace).toHaveAttribute("data-ready", "true");
   const collapse = page.getByRole("button", {
@@ -83,7 +83,7 @@ for (const width of [375, 768, 1024, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("./");
+    await page.goto("./bureau/");
     await page.evaluate(() => document.fonts.ready);
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
